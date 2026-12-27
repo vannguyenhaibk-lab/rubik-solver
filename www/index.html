@@ -467,13 +467,13 @@
       "Bw'":['Xoay ngược 2 lớp Sau', 'Xoay ngược khối 2 tầng sau'],
       'Bw2': ['Xoay 2 lớp Sau 180°', 'Quay nửa vòng 2 tầng sau'],
       'x':  ['Xoay toàn khối theo trục R (x)', 'Đưa mặt Trước (F) lên Trên (U)'],
-      "x'": ['Xoay toàn khối ngược trục R (x')', 'Đưa mặt Trên (U) ra Trước (F)'],
+      "x'": ['Xoay toàn khối ngược trục R (x\')', 'Đưa mặt Trên (U) ra Trước (F)'],
       'x2': ['Xoay toàn khối x2 180°', 'Lật ngược khối trên/dưới theo trục X'],
       'y':  ['Xoay toàn khối theo trục U (y)', 'Đưa mặt Phải (R) ra Trước (F)'],
-      "y'": ['Xoay toàn khối ngược trục U (y')', 'Đưa mặt Trái (L) ra Trước (F)'],
+      "y'": ['Xoay toàn khối ngược trục U (y\')', 'Đưa mặt Trái (L) ra Trước (F)'],
       'y2': ['Xoay toàn khối y2 180°', 'Xoay nửa vòng khối sang mặt Sau'],
       'z':  ['Xoay toàn khối theo trục F (z)', 'Xoay nghiêng toàn khối cùng chiều KĐH'],
-      "z'": ['Xoay toàn khối ngược trục F (z')', 'Xoay nghiêng toàn khối ngược chiều KĐH'],
+      "z'": ['Xoay toàn khối ngược trục F (z\')', 'Xoay nghiêng toàn khối ngược chiều KĐH'],
       'z2': ['Xoay toàn khối z2 180°', 'Lộn ngược toàn khối theo mặt Trước']
     };
     const FACES = [
@@ -1099,9 +1099,7 @@
     function verifySolution(net, moves) {
       const c = cloneNet(net);
       for (const m of moves) {
-        const spec = getMoveSpec(m);
-        if (!spec) return false;
-        applyTo(c, spec);
+        if (!applyTokenToNet(c, m)) return false;
       }
       return isSolvedNet(c);
     }
