@@ -84,7 +84,62 @@
       flex-direction: column;
       overflow: hidden;
     }
-    .viewer-card { min-height: 580px; }
+    .viewer-card { min-height: 460px; }
+    .header-actions {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+    }
+    @media (min-width: 760px) {
+      .header-actions {
+        display: flex;
+        width: auto;
+        flex-wrap: nowrap;
+      }
+    }
+    .btn-action {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 7px 8px;
+      font-size: 0.78rem;
+      text-align: center;
+    }
+    @media (max-width: 1000px) {
+      header { padding: 9px 12px; gap: 8px; }
+      .brand { font-size: 0.92rem; }
+      main {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px;
+        max-width: 100%;
+      }
+      .viewer-card {
+        position: sticky;
+        top: 78px;
+        z-index: 20;
+        min-height: 0;
+        max-height: 54svh;
+        box-shadow: 0 10px 26px rgba(2, 6, 23, 0.65);
+      }
+      .viewer-card .canvas-wrap {
+        min-height: 210px;
+        flex: 1 1 auto;
+      }
+      .controls-panel {
+        padding: 8px;
+        gap: 6px;
+      }
+      .move-btn { padding: 5px 2px; font-size: 0.75rem; }
+      .tab-content {
+        max-height: none;
+        overflow-y: visible;
+        padding: 11px;
+      }
+      .canvas-hint { font-size: 0.69rem; padding: 3px 9px; }
+    }
     .viewer-top {
       padding: 9px 14px;
       border-bottom: 1px solid var(--border);
@@ -377,11 +432,11 @@
       <div class="brand-dot"><span></span><span></span><span></span><span></span></div>
       <span>Rubik 3×3 Full Cases &amp; Trình Giải Trực Tiếp</span>
     </div>
-    <div class="header-actions">
-      <button class="btn" id="btnScramble">Trộn khối</button>
-      <button class="btn btn-warn" id="btnUndo">Hoàn tác (Undo)</button>
-      <button class="btn btn-success" id="btnAutoSolve">Giải ngược về Solved</button>
-      <button class="btn" id="btnReset">Đặt lại Solved</button>
+    <div class="header-actions" role="group" aria-label="Thao tác nhanh">
+      <button class="btn btn-action" id="btnScramble" title="Trộn khối">Trộn</button>
+      <button class="btn btn-warn btn-action" id="btnUndo" title="Hoàn tác">Hoàn tác</button>
+      <button class="btn btn-success btn-action" id="btnAutoSolve" title="Giải ngược về Solved">Giải ngược</button>
+      <button class="btn btn-action" id="btnReset" title="Đặt lại Solved">Đặt lại</button>
     </div>
   </header>
 
@@ -936,56 +991,52 @@
     }
 
     function inferMoveFromDrag(cubie, normalLocal, dx, dy) {
-      // Project 2D drag vector onto cube axes in screen space
-      const axes = [
-        { axis: 'x', vec: new THREE.Vector3(1, 0, 0) },
-        { axis: 'y', vec: new THREE.Vector3(0, 1, 0) },
-        { axis: 'z', vec: new THREE.Vector3(0, 0, 1) }
+      const pos = new THREE.Vector3(
+        Math.round(cubie.position.x),
+        Math.round(cubie.position.y),
+        Math.round(cubie.position.z)
+      );
+      const p0Screen = pos.clone().applyQuaternion(cubeGroup.quaternion).project(camera);
+      const dragNDC = new THREE.Vector2(
+        dx / Math.max(1, renderer.domElement.clientWidth) * 2,
+        -dy / Math.max(1, renderer.domElement.clientHeight) * 2
+      );
+      if (dragNDC.length() < 1e-4) return null;
+      const dragDir = dragNDC.clone().normalize();
+
+      const candidateMoves = [
+        'R', "R'", 'L', "L'", 'M', "M'",
+        'U', "U'", 'D', "D'", 'E', "E'",
+        'F', "F'", 'B', "B'", 'S', "S'"
       ];
-      const camQuat = camera.quaternion;
-      const drag2D = new THREE.Vector2(dx, -dy).normalize();
 
-      let bestAxis = 'y', bestScore = -1, bestSign = 1;
-      axes.forEach(a => {
-        if (Math.abs(normalLocal[a.axis]) > 0.7) return;
-        const worldDir = a.vec.clone().applyQuaternion(cubeGroup.quaternion).project(camera);
-        const v2 = new THREE.Vector2(worldDir.x, worldDir.y);
-        if (v2.length() < 1e-4) return;
-        v2.normalize();
-        const dot = v2.dot(drag2D);
-        if (Math.abs(dot) > bestScore) {
-          bestScore = Math.abs(dot);
-          bestAxis = a.axis;
-          bestSign = dot >= 0 ? 1 : -1;
+      let bestMove = null;
+      let bestScore = 0.25;
+
+      for (const m of candidateMoves) {
+        const spec = getMoveSpec(m);
+        if (!spec) continue;
+        if (Math.round(pos[spec.axis]) !== spec.layer) continue;
+
+        const axisVec = new THREE.Vector3(
+          spec.axis === 'x' ? 1 : 0,
+          spec.axis === 'y' ? 1 : 0,
+          spec.axis === 'z' ? 1 : 0
+        );
+        const q = new THREE.Quaternion().setFromAxisAngle(axisVec, spec.angle * 0.35);
+        const p1 = pos.clone().applyQuaternion(q);
+        const p1Screen = p1.applyQuaternion(cubeGroup.quaternion).project(camera);
+        const moveNDC = new THREE.Vector2(p1Screen.x - p0Screen.x, p1Screen.y - p0Screen.y);
+        if (moveNDC.length() < 1e-5) continue;
+        moveNDC.normalize();
+
+        const align = moveNDC.dot(dragDir);
+        if (align > bestScore) {
+          bestScore = align;
+          bestMove = m;
         }
-      });
-
-      const pos = {
-        x: Math.round(cubie.position.x),
-        y: Math.round(cubie.position.y),
-        z: Math.round(cubie.position.z)
-      };
-
-      // Map rotation axis (axis of slice) from normal & drag axis
-      const nAxis = Math.abs(normalLocal.x) > 0.7 ? 'x' : (Math.abs(normalLocal.y) > 0.7 ? 'y' : 'z');
-      const rotAxis = ['x', 'y', 'z'].find(k => k !== nAxis && k !== bestAxis) || 'y';
-      const layer = pos[rotAxis];
-      const nSign = Math.sign(normalLocal[nAxis] || 1);
-      const cw = bestSign * nSign > 0;
-
-      if (rotAxis === 'x') {
-        if (layer === 1) return cw ? 'R' : "R'";
-        if (layer === -1) return cw ? "L'" : 'L';
-        return cw ? "M'" : 'M';
       }
-      if (rotAxis === 'y') {
-        if (layer === 1) return cw ? 'U' : "U'";
-        if (layer === -1) return cw ? "D'" : 'D';
-        return cw ? "E'" : 'E';
-      }
-      if (layer === 1) return cw ? 'F' : "F'";
-      if (layer === -1) return cw ? "B'" : 'B';
-      return cw ? 'S' : "S'";
+      return bestMove;
     }
 
     function getMoveSpec(token) {
