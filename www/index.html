@@ -30,12 +30,12 @@
     header {
       background: rgba(11, 17, 32, 0.95);
       border-bottom: 1px solid var(--border);
-      padding: 12px 18px;
+      padding: 8px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 8px;
+      flex-wrap: nowrap;
       position: sticky;
       top: 0;
       z-index: 30;
@@ -118,7 +118,7 @@
       }
       .viewer-card {
         position: sticky;
-        top: 78px;
+        top: 52px;
         z-index: 20;
         min-height: 0;
         max-height: 54svh;
@@ -208,11 +208,15 @@
     }
     .move-grid {
       display: grid;
-      grid-template-columns: repeat(9, 1fr);
-      gap: 5px;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 4px;
     }
-    @media (max-width: 720px) { .move-grid { grid-template-columns: repeat(6, 1fr); } }
-    @media (max-width: 540px) { .move-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 900px) {
+      .move-grid {
+        grid-template-columns: repeat(9, minmax(0, 1fr));
+        gap: 5px;
+      }
+    }
     .move-btn {
       background: #131d33;
       border: 1px solid #27395b;
@@ -430,7 +434,6 @@
   <header>
     <div class="brand">
       <div class="brand-dot"><span></span><span></span><span></span><span></span></div>
-      <span>Rubik 3×3 Full Cases &amp; Trình Giải Trực Tiếp</span>
     </div>
     <div class="header-actions" role="group" aria-label="Thao tác nhanh">
       <button class="btn btn-action" id="btnScramble" title="Trộn khối">Trộn</button>
@@ -451,7 +454,7 @@
         <span id="moveStatus">Sẵn sàng • Kéo trực tiếp trên mặt khối để xoay</span>
       </div>
       <div class="canvas-wrap direct-mode" id="canvasWrap">
-        <div class="canvas-hint" id="canvasHint">Chế độ Xoay tay: Kéo trên mặt khối để xoay tầng • Kéo nền ngoài để đổi góc nhìn</div>
+
       </div>
       <div class="controls-panel">
         <div class="move-grid" id="moveGrid"></div>
@@ -852,9 +855,11 @@
       document.getElementById('modeDirect').classList.toggle('active', isDirect);
       document.getElementById('modeOrbit').classList.toggle('active', !isDirect);
       wrap.classList.toggle('direct-mode', isDirect);
-      hint.textContent = isDirect
-        ? 'Chế độ Xoay tay: Kéo trên mặt khối để xoay tầng • Kéo nền ngoài để đổi góc nhìn'
-        : 'Chế độ Xoay góc nhìn: Kéo bất kỳ đâu để xoay toàn khối 3D';
+      if (hint) {
+        hint.textContent = isDirect
+          ? 'Chế độ Xoay tay'
+          : 'Chế độ Xoay góc nhìn';
+      }
     }
     document.getElementById('modeDirect').onclick = () => setMode(true);
     document.getElementById('modeOrbit').onclick = () => setMode(false);
