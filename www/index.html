@@ -6,60 +6,32 @@
   <title>Rubik 3×3 — Tô Màu &amp; Hướng Dẫn Giải</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --panel: #131c31;
-      --panel-2: #080d19;
-      --border: #263554;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #22c55e;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --radius: 14px;
+      --bg: #0b1120; --panel: #131c31; --panel-2: #080d19; --border: #263554;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --accent-2: #22c55e;
+      --warn: #f59e0b; --danger: #ef4444; --radius: 14px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
     }
     header {
-      background: rgba(11, 17, 32, 0.95);
-      border-bottom: 1px solid var(--border);
-      padding: 6px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: nowrap;
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      backdrop-filter: blur(8px);
+      background: rgba(11, 17, 32, 0.95); border-bottom: 1px solid var(--border);
+      padding: 6px 10px; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: nowrap; position: sticky; top: 0; z-index: 30; backdrop-filter: blur(8px);
     }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.98rem; flex-shrink: 0; }
     .brand-dot {
-      width: 26px; height: 26px; border-radius: 7px;
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; padding: 3px;
+      width: 26px; height: 26px; border-radius: 7px; display: grid;
+      grid-template-columns: repeat(2, 1fr); gap: 2px; padding: 3px;
       background: #020617; border: 1px solid var(--border);
     }
     .brand-dot span:nth-child(1) { background: #ef4444; border-radius: 2px; }
     .brand-dot span:nth-child(2) { background: #facc15; border-radius: 2px; }
     .brand-dot span:nth-child(3) { background: #22c55e; border-radius: 2px; }
     .brand-dot span:nth-child(4) { background: #3b82f6; border-radius: 2px; }
-    .header-actions {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
-      width: 100%;
-    }
-    @media (min-width: 760px) {
-      .header-actions { display: flex; width: auto; flex-wrap: nowrap; }
-    }
+    .header-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; }
+    @media (min-width: 760px) { .header-actions { display: flex; width: auto; flex-wrap: nowrap; } }
     .btn {
       background: var(--panel); color: var(--text); border: 1px solid var(--border);
       border-radius: 9px; padding: 6px 11px; font-size: 0.82rem; font-weight: 600;
@@ -71,498 +43,225 @@
     .btn-success { background: rgba(34,197,94,0.2); color: #86efac; border-color: rgba(34,197,94,0.5); }
     .btn-warn { background: rgba(245,158,11,0.18); color: #fde68a; border-color: rgba(245,158,11,0.45); }
     .btn-sm { padding: 4px 8px; font-size: 0.76rem; border-radius: 7px; }
-    .btn-action {
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      padding: 7px 8px; font-size: 0.78rem; text-align: center;
-    }
+    .btn-action { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 7px 8px; font-size: 0.78rem; text-align: center; }
 
     main {
-      flex: 1;
-      display: grid;
-      grid-template-columns: minmax(340px, 1.05fr) minmax(380px, 1.15fr);
-      gap: 14px;
-      padding: 14px;
-      max-width: 1480px;
-      width: 100%;
-      margin: 0 auto;
+      flex: 1; display: grid; grid-template-columns: minmax(340px, 1.05fr) minmax(380px, 1.15fr);
+      gap: 14px; padding: 14px; max-width: 1480px; width: 100%; margin: 0 auto;
     }
     @media (max-width: 1000px) {
-      main {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        padding: 10px;
-        max-width: 100%;
-      }
+      main { display: flex; flex-direction: column; gap: 10px; padding: 10px; max-width: 100%; }
     }
-
     .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+      display: flex; flex-direction: column; overflow: hidden;
     }
     .viewer-card { min-height: 490px; }
     @media (max-width: 1000px) {
       .viewer-card {
-        position: sticky;
-        top: 48px;
-        z-index: 20;
-        min-height: 0;
-        max-height: 64svh;
+        position: sticky; top: 48px; z-index: 20; min-height: 0; max-height: 64svh;
         box-shadow: 0 10px 26px rgba(2, 6, 23, 0.65);
       }
       .viewer-card.pad-open { max-height: 76svh; }
       .viewer-card .canvas-wrap { min-height: 280px; flex: 1 1 auto; }
     }
-
     .viewer-top {
-      padding: 5px 10px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: nowrap;
-      font-size: 0.8rem;
-      color: var(--muted);
+      padding: 5px 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center;
+      justify-content: space-between; gap: 8px; flex-wrap: nowrap; font-size: 0.8rem; color: var(--muted);
     }
     .mode-switch {
-      display: inline-flex;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 2px;
-      gap: 2px;
+      display: inline-flex; background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 2px; gap: 2px;
     }
     .mode-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      padding: 5px 9px;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
+      border: none; background: transparent; color: var(--muted); padding: 5px 9px; border-radius: 6px;
+      font-size: 0.75rem; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
     .mode-btn.active { background: var(--accent); color: #052236; }
     .mode-btn.paint-active { background: #22c55e; color: #052e16; }
-
-    .viewer-top-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-      margin-left: auto;
-    }
-    #moveStatus {
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.74rem;
-    }
+    .viewer-top-right { display: flex; align-items: center; gap: 6px; min-width: 0; margin-left: auto; }
+    #moveStatus { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.74rem; }
     @media (max-width: 640px) { #moveStatus { display: none; } }
-
     .pad-toggle-btn {
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      padding: 5px 9px;
-      border-radius: 7px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+      padding: 5px 9px; border-radius: 7px; font-size: 0.75rem; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
-    .pad-toggle-btn.active {
-      background: rgba(56, 189, 248, 0.22);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
+    .pad-toggle-btn.active { background: rgba(56, 189, 248, 0.22); border-color: var(--accent); color: #fff; }
     .canvas-wrap {
-      position: relative;
-      flex: 1;
-      min-height: 440px;
+      position: relative; flex: 1; min-height: 440px;
       background: radial-gradient(circle at 50% 42%, #223557 0%, #070c18 82%);
-      touch-action: none;
-      cursor: grab;
+      touch-action: none; cursor: grab;
     }
     .canvas-wrap.paint-mode { cursor: cell; }
-
-    /* Compact floating palette right under the 3D viewer for quick 3D painting */
     .paint-bar {
-      display: flex;
-      align-items: center;
-      padding: 5px 8px;
-      background: #0d1526;
-      border-top: 1px solid var(--border);
-      overflow-x: auto;
-      scrollbar-width: none;
+      display: flex; align-items: center; padding: 5px 8px; background: #0d1526;
+      border-top: 1px solid var(--border); overflow-x: auto; scrollbar-width: none;
     }
     .paint-bar::-webkit-scrollbar { display: none; }
-    .color-palette {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 4px;
-      width: 100%;
-      flex-wrap: nowrap;
-    }
+    .color-palette { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; width: 100%; flex-wrap: nowrap; }
     .swatch-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      padding: 3px 4px;
-      border-radius: 7px;
-      border: 2px solid transparent;
-      background: var(--panel-2);
-      color: var(--text);
-      font-size: 0.7rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      min-width: 0;
+      display: inline-flex; align-items: center; justify-content: center; gap: 3px; padding: 3px 4px;
+      border-radius: 7px; border: 2px solid transparent; background: var(--panel-2); color: var(--text);
+      font-size: 0.7rem; font-weight: 700; cursor: pointer; white-space: nowrap; min-width: 0;
       box-shadow: 0 0 0 1px rgba(148,163,184,0.25);
     }
     .swatch-pill.active { border-color: var(--accent); background: rgba(56,189,248,0.18); }
     .swatch-pill.done .swatch-count { color: #86efac; }
     .swatch-pill.over .swatch-count { color: #fca5a5; }
-    .swatch-dot {
-      width: 12px; height: 12px; border-radius: 3px;
-      border: 1px solid rgba(2,6,23,0.65); flex-shrink: 0;
-    }
+    .swatch-dot { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(2,6,23,0.65); flex-shrink: 0; }
     .swatch-count { font-family: ui-monospace, monospace; font-size: 0.66rem; color: var(--muted); line-height: 1; }
-
     .controls-panel {
-      display: none;
-      border-top: 1px solid var(--border);
-      background: var(--panel-2);
-      padding: 10px;
-      flex-direction: column;
-      gap: 8px;
+      display: none; border-top: 1px solid var(--border); background: var(--panel-2);
+      padding: 10px; flex-direction: column; gap: 8px;
     }
     .controls-panel.open { display: flex; }
-    .move-grid {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 4px;
-    }
-    @media (min-width: 900px) {
-      .move-grid { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 5px; }
-    }
+    .move-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    @media (min-width: 900px) { .move-grid { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 5px; } }
     .move-btn {
-      background: #131d33; border: 1px solid #27395b; color: #e2e8f0;
-      border-radius: 7px; padding: 6px 2px; font-weight: 700; font-size: 0.76rem; cursor: pointer;
+      background: #131d33; border: 1px solid #27395b; color: #e2e8f0; border-radius: 7px;
+      padding: 6px 2px; font-weight: 700; font-size: 0.76rem; cursor: pointer;
     }
     .move-btn:hover { background: #1c355c; border-color: var(--accent); color: #fff; }
     .log-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: #0d1526; border: 1px solid #1e2d4a; border-radius: 8px;
-      padding: 6px 9px; font-family: ui-monospace, monospace; font-size: 0.75rem; color: var(--muted);
+      background: #0d1526; border: 1px solid #1e2d4a; border-radius: 8px; padding: 6px 9px;
+      font-family: ui-monospace, monospace; font-size: 0.75rem; color: var(--muted);
     }
     .log-scroll { overflow-x: auto; white-space: nowrap; flex: 1; }
-
     .tabs {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      border-bottom: 1px solid var(--border);
-      background: var(--panel-2);
+      display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid var(--border); background: var(--panel-2);
     }
     .tab-btn {
-      padding: 11px 4px;
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-weight: 700;
-      font-size: 0.78rem;
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
+      padding: 11px 4px; background: transparent; border: none; color: var(--muted); font-weight: 700;
+      font-size: 0.78rem; cursor: pointer; border-bottom: 2px solid transparent;
     }
-    .tab-btn.active {
-      color: var(--accent);
-      border-bottom-color: var(--accent);
-      background: rgba(56, 189, 248, 0.08);
-    }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: rgba(56, 189, 248, 0.08); }
     .tab-content {
-      padding: 13px;
-      overflow-y: auto;
-      max-height: 760px;
-      display: none;
-      flex-direction: column;
-      gap: 10px;
+      padding: 13px; overflow-y: auto; max-height: 760px; display: none; flex-direction: column; gap: 10px;
     }
     @media (max-width: 1000px) { .tab-content { max-height: none; overflow-y: visible; } }
     .tab-content.active { display: flex; }
-
     .guide-box {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 12px;
-      font-size: 0.83rem;
-      line-height: 1.5;
-      color: #cbd5e1;
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 11px; padding: 12px;
+      font-size: 0.83rem; line-height: 1.5; color: #cbd5e1;
     }
     .guide-box h4 { color: var(--accent); margin-bottom: 7px; font-size: 0.9rem; }
     .guide-box ol, .guide-box ul { padding-left: 18px; }
     .guide-box li { margin-bottom: 5px; }
-
     .toolbar-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-
-    /* Enlarged 54-sticker net for easy thumb input */
-    .net-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 9px;
-    }
+    .net-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
     @media (max-width: 600px) { .net-grid { grid-template-columns: repeat(2, 1fr); } }
-    .face-box {
-      background: #0d1526;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px;
-    }
-    .face-label {
-      font-size: 0.76rem; font-weight: 700; color: var(--muted);
-      margin-bottom: 6px; display: flex; justify-content: space-between;
-    }
+    .face-box { background: #0d1526; border: 1px solid var(--border); border-radius: 10px; padding: 9px; }
+    .face-label { font-size: 0.76rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
     .face-3x3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
-    .sticker {
-      aspect-ratio: 1; border-radius: 6px;
-      border: 2px solid rgba(2,6,23,0.75);
-      cursor: pointer;
-      transition: transform 0.08s ease;
-    }
+    .sticker { aspect-ratio: 1; border-radius: 6px; border: 2px solid rgba(2,6,23,0.75); cursor: pointer; transition: transform 0.08s ease; }
     .sticker:active { transform: scale(0.92); }
-    .sticker.center {
-      box-shadow: inset 0 0 0 2px rgba(2,6,23,0.45);
-      position: relative;
-    }
-
+    .sticker.center { box-shadow: inset 0 0 0 2px rgba(2,6,23,0.45); position: relative; }
     .validation-msg {
-      font-size: 0.8rem; padding: 8px 10px; border-radius: 8px;
-      border: 1px solid var(--border); background: #0d1526; line-height: 1.45;
+      font-size: 0.8rem; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0d1526; line-height: 1.45;
     }
     .validation-msg.ok { border-color: rgba(34,197,94,0.5); color: #86efac; }
     .validation-msg.err { border-color: rgba(239,68,68,0.5); color: #fca5a5; }
     .cam-box {
-      background: #080d19;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      background: #080d19; border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+      display: flex; flex-direction: column; gap: 8px;
     }
     .cam-stage {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      max-height: 290px;
-      background: #020617;
-      border-radius: 9px;
-      overflow: hidden;
-      border: 1px solid #263554;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: 290px; background: #020617;
+      border-radius: 9px; overflow: hidden; border: 1px solid #263554; display: flex; align-items: center; justify-content: center;
     }
-    .cam-stage video, .cam-stage img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .cam-stage video, .cam-stage img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .cam-overlay-grid {
-      position: absolute;
-      inset: 14%;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      pointer-events: none;
+      position: absolute; inset: 14%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; pointer-events: none;
     }
     .cam-cell-preview {
-      border: 2px solid rgba(255, 255, 255, 0.85);
-      border-radius: 8px;
-      box-shadow: 0 0 0 999px rgba(2, 6, 23, 0.28);
-      display: flex;
-      align-items: flex-end;
-      justify-content: flex-end;
-      padding: 3px;
+      border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 8px; box-shadow: 0 0 0 999px rgba(2, 6, 23, 0.28);
+      display: flex; align-items: flex-end; justify-content: flex-end; padding: 3px;
     }
-    .cam-cell-dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 4px;
-      border: 1.5px solid #020617;
-      background: transparent;
-    }
-    .cam-face-pills {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 4px;
-    }
+    .cam-cell-dot { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid #020617; background: transparent; }
+    .cam-face-pills { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
     .cam-face-btn {
-      padding: 6px 4px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: #0d1526;
-      color: var(--muted);
-      font-size: 0.72rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
+      padding: 6px 4px; border-radius: 7px; border: 1px solid var(--border); background: #0d1526;
+      color: var(--muted); font-size: 0.72rem; font-weight: 700; cursor: pointer; text-align: center;
     }
-    .cam-face-btn.active {
-      border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.2);
-      color: #fff;
-    }
-    .cam-face-btn.captured {
-      border-color: rgba(34, 197, 94, 0.7);
-      color: #86efac;
-    }
+    .cam-face-btn.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.2); color: #fff; }
+    .cam-face-btn.captured { border-color: rgba(34, 197, 94, 0.7); color: #86efac; }
     .cam-review-panel {
-      display: none;
-      background: #0d1526;
-      border: 1px solid #334155;
-      border-radius: 9px;
-      padding: 9px;
-      flex-direction: column;
-      gap: 8px;
+      display: none; background: #0d1526; border: 1px solid #334155; border-radius: 9px; padding: 9px;
+      flex-direction: column; gap: 8px;
     }
     .cam-review-panel.open { display: flex; }
     .cam-review-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: #e2e8f0;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 0.78rem; font-weight: 700; color: #e2e8f0;
     }
-    .cam-matrix-3x3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-    }
+    .cam-matrix-3x3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
     .cam-matrix-cell {
-      aspect-ratio: 1.25;
-      border-radius: 7px;
-      border: 2px solid rgba(2, 6, 23, 0.8);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      cursor: pointer;
-      font-weight: 800;
-      color: #020617;
-      text-shadow: 0 1px 0 rgba(255,255,255,0.65);
-      padding: 4px;
+      aspect-ratio: 1.25; border-radius: 7px; border: 2px solid rgba(2, 6, 23, 0.8); display: flex;
+      flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer;
+      font-weight: 800; color: #020617; text-shadow: 0 1px 0 rgba(255,255,255,0.65); padding: 4px;
     }
+    .cam-matrix-cell.uncertain { border-style: dashed; border-color: #f59e0b; }
     .cam-matrix-cell .m-key { font-family: ui-monospace, monospace; font-size: 0.82rem; line-height: 1; }
     .cam-matrix-cell .m-name { font-size: 0.68rem; line-height: 1.1; }
-    .cam-saved-thumbs {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 4px;
-    }
+    .cam-saved-thumbs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
     .cam-thumb-card {
-      position: relative;
-      border-radius: 6px;
-      overflow: hidden;
-      border: 1px solid #263554;
-      background: #020617;
-      aspect-ratio: 1;
-      cursor: pointer;
+      position: relative; border-radius: 6px; overflow: hidden; border: 1px solid #263554;
+      background: #020617; aspect-ratio: 1; cursor: pointer;
     }
     .cam-thumb-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .cam-thumb-label {
-      position: absolute;
-      left: 0; right: 0; bottom: 0;
-      background: rgba(2, 6, 23, 0.78);
-      color: #f8fafc;
-      font-size: 0.64rem;
-      font-weight: 700;
-      text-align: center;
-      padding: 1px 0;
+      position: absolute; left: 0; right: 0; bottom: 0; background: rgba(2, 6, 23, 0.78); color: #f8fafc;
+      font-size: 0.64rem; font-weight: 700; text-align: center; padding: 1px 0;
     }
-
-    /* Step-by-step guided solver card */
+    .stab-row { display: flex; align-items: center; gap: 8px; }
+    .stab-bar { flex: 1; height: 6px; background: #1e293b; border-radius: 4px; overflow: hidden; }
+    #stabFill { height: 100%; width: 0%; background: #22c55e; transition: width 0.15s linear; }
+    .stab-toggle { font-size: 0.76rem; color: #cbd5e1; white-space: nowrap; }
     .stepper-card {
       background: linear-gradient(135deg, rgba(56,189,248,0.12), rgba(34,197,94,0.12));
-      border: 1px solid rgba(56,189,248,0.45);
-      border-radius: 12px;
-      padding: 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      border: 1px solid rgba(56,189,248,0.45); border-radius: 12px; padding: 13px;
+      display: flex; flex-direction: column; gap: 10px;
     }
     .step-focus {
-      background: #080d19;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
+      background: #080d19; border: 1px solid #334155; border-radius: 10px; padding: 12px;
+      display: flex; align-items: center; gap: 12px;
     }
     .step-badge {
-      min-width: 56px;
-      height: 56px;
-      border-radius: 10px;
-      background: rgba(250,204,21,0.16);
-      border: 2px solid #facc15;
-      color: #fde047;
-      font-family: ui-monospace, monospace;
-      font-size: 1.35rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      min-width: 56px; height: 56px; border-radius: 10px; background: rgba(250,204,21,0.16);
+      border: 2px solid #facc15; color: #fde047; font-family: ui-monospace, monospace; font-size: 1.35rem;
+      font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .step-explain-title { font-weight: 700; font-size: 0.95rem; color: #f8fafc; }
     .step-explain-sub { font-size: 0.8rem; color: #94a3b8; margin-top: 2px; }
-    .stepper-controls {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-    }
+    .stepper-controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
     .move-chips { display: flex; flex-wrap: wrap; gap: 5px; }
     .move-chip {
-      padding: 4px 8px; border-radius: 6px;
-      background: #0f172a; border: 1px solid #334155;
-      font-family: ui-monospace, monospace; font-size: 0.8rem; font-weight: 700;
-      color: #f8fafc; cursor: pointer;
+      padding: 4px 8px; border-radius: 6px; background: #0f172a; border: 1px solid #334155;
+      font-family: ui-monospace, monospace; font-size: 0.8rem; font-weight: 700; color: #f8fafc; cursor: pointer;
     }
     .move-chip.done { background: rgba(34,197,94,0.2); border-color: #22c55e; color: #86efac; }
     .move-chip.current { background: rgba(250,204,21,0.22); border-color: #facc15; color: #fde047; }
-
     .paste-input, .search-input {
-      width: 100%; background: var(--panel-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px;
-      font-size: 0.82rem;
+      width: 100%; background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 10px; font-size: 0.82rem;
     }
     .paste-input { font-family: ui-monospace, monospace; }
-
     .stage-pills { display: flex; flex-wrap: wrap; gap: 5px; }
     .stage-pill {
-      padding: 5px 9px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--panel-2); color: var(--muted); font-size: 0.75rem; font-weight: 700; cursor: pointer;
+      padding: 5px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel-2);
+      color: var(--muted); font-size: 0.75rem; font-weight: 700; cursor: pointer;
     }
     .stage-pill.active { background: rgba(56,189,248,0.2); border-color: var(--accent); color: #fff; }
     .case-card {
-      background: var(--panel-2); border: 1px solid var(--border); border-radius: 11px;
-      padding: 10px 12px; display: flex; flex-direction: column; gap: 7px;
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 7px;
     }
     .case-top { display: flex; align-items: center; gap: 10px; }
     .mini-grid {
-      width: 52px; height: 52px; flex-shrink: 0;
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 3px;
-      background: #020617; border: 1px solid #334155; border-radius: 7px;
+      width: 52px; height: 52px; flex-shrink: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+      padding: 3px; background: #020617; border: 1px solid #334155; border-radius: 7px;
     }
     .mini-cell { border-radius: 2px; }
     .case-title { font-weight: 700; font-size: 0.88rem; }
@@ -573,24 +272,21 @@
       background: #10192b; border: 1px solid #223352; border-radius: 8px; padding: 6px 9px;
     }
     .alg-code { font-family: ui-monospace, monospace; font-size: 0.82rem; font-weight: 700; color: #fde047; }
-
     table {
-      width: 100%; border-collapse: collapse; font-size: 0.8rem;
-      background: var(--panel-2); border-radius: 10px; overflow: hidden; border: 1px solid var(--border);
+      width: 100%; border-collapse: collapse; font-size: 0.8rem; background: var(--panel-2); border-radius: 10px;
+      overflow: hidden; border: 1px solid var(--border);
     }
     th, td { padding: 7px 8px; border-bottom: 1px solid #1e2d4a; text-align: left; }
     th { background: #10192c; color: var(--muted); }
     .face-pill {
-      display: inline-block; min-width: 24px; text-align: center; padding: 2px 6px;
-      border-radius: 6px; font-weight: 800; font-family: ui-monospace, monospace; color: #020617;
+      display: inline-block; min-width: 24px; text-align: center; padding: 2px 6px; border-radius: 6px;
+      font-weight: 800; font-family: ui-monospace, monospace; color: #020617;
     }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">
-      <div class="brand-dot"><span></span><span></span><span></span><span></span></div>
-    </div>
+    <div class="brand"><div class="brand-dot"><span></span><span></span><span></span><span></span></div></div>
     <div class="header-actions" role="group" aria-label="Thao tác nhanh">
       <button class="btn btn-success btn-action" id="btnHeaderSolve">Tính lời giải</button>
       <button class="btn btn-warn btn-action" id="btnUndo">Hoàn tác</button>
@@ -600,7 +296,6 @@
   </header>
 
   <main>
-    <!-- 3D Viewer + Direct Paint Palette -->
     <section class="card viewer-card" id="viewerCard">
       <div class="viewer-top">
         <div class="mode-switch">
@@ -613,15 +308,8 @@
           <button class="pad-toggle-btn" id="btnToggleMovePad" aria-expanded="false" aria-controls="controlsPanel">Bàn phím</button>
         </div>
       </div>
-
       <div class="canvas-wrap paint-mode" id="canvasWrap"></div>
-
-      <!-- Color Palette with live x/9 counters -->
-      <div class="paint-bar">
-        <div class="color-palette" id="colorPalette"></div>
-      </div>
-
-      <!-- Collapsible manual move pad -->
+      <div class="paint-bar"><div class="color-palette" id="colorPalette"></div></div>
       <div class="controls-panel" id="controlsPanel">
         <div class="move-grid" id="moveGrid"></div>
         <div class="log-bar">
@@ -631,7 +319,6 @@
       </div>
     </section>
 
-    <!-- Right Panel: Color Net & Guided Stepper -->
     <section class="card">
       <div class="tabs">
         <button class="tab-btn active" data-tab="colornet">Nhập màu</button>
@@ -641,7 +328,6 @@
         <button class="tab-btn" data-tab="notation">Ký hiệu</button>
       </div>
 
-      <!-- Tab 1: Enlarged 54-sticker manual input -->
       <div class="tab-content active" id="tab-colornet">
         <div class="guide-box">
           <h4>Chụp ảnh / Tải ảnh nhận diện màu từng mặt (6 mặt)</h4>
@@ -657,17 +343,22 @@
             </div>
             <div class="toolbar-row">
               <button class="btn btn-success" id="btnCaptureFace" style="flex:1;">Chụp và nhận diện mặt</button>
-              <button class="btn btn-warn btn-sm" id="btnRetakeSelectedFace" type="button" title="Chụp lại mặt đang chọn">Chụp lại mặt này</button>
+              <button class="btn btn-warn btn-sm" id="btnRetakeSelectedFace" type="button">Chụp lại mặt này</button>
               <input type="file" id="camFileInput" accept="image/*" capture="environment" style="display:none;" />
             </div>
             <div id="camStatus" style="font-size:0.76rem;color:#cbd5e1;">
               Thứ tự: U → R → F → D → L → B (0/6). Đang chờ chụp mặt U.
             </div>
+            <div class="stab-row">
+              <div class="stab-bar"><div id="stabFill"></div></div>
+              <label class="stab-toggle"><input type="checkbox" id="autoCapToggle" checked /> Tự chụp</label>
+            </div>
             <div class="cam-review-panel" id="camReviewPanel">
               <div class="cam-review-header">
-                <span id="camReviewTitle">Ma trận ghi chú màu — Mặt U</span>
-                <span style="font-size:0.7rem;color:#94a3b8;">Bấm ô để sửa màu nếu nhận diện sai</span>
+                <span id="camReviewTitle">Ma trận màu — Mặt U</span>
+                <span style="font-size:0.7rem;color:#94a3b8;">Chọn màu trên thanh palette, rồi bấm ô để sửa</span>
               </div>
+              <div id="camReviewHint" style="font-size:0.74rem;color:#cbd5e1;line-height:1.4;"></div>
               <div class="cam-matrix-3x3" id="camMatrixGrid"></div>
               <div class="toolbar-row">
                 <button class="btn btn-success btn-sm" id="btnConfirmReviewMatrix" type="button" style="flex:1;">Xác nhận &amp; lưu mặt này</button>
@@ -702,32 +393,27 @@
         </div>
       </div>
 
-      <!-- Tab 2: Step-by-step Vietnamese Guided Solver -->
       <div class="tab-content" id="tab-solver">
         <div class="stepper-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <strong id="planTitle">Hướng dẫn giải từng bước</strong>
             <span id="solveRemaining" style="font-size:0.78rem;color:#cbd5e1;">0 bước</span>
           </div>
-
-          <div class="step-focus" id="stepFocus">
+          <div class="step-focus">
             <div class="step-badge" id="stepBadge">✓</div>
             <div>
               <div class="step-explain-title" id="stepExplainTitle">Khối đang ở trạng thái sẵn sàng</div>
               <div class="step-explain-sub" id="stepExplainSub">Nhập màu 54 ô rồi bấm "Tính lời giải", hoặc xoay/trộn khối để tạo hướng dẫn.</div>
             </div>
           </div>
-
           <div class="stepper-controls">
             <button class="btn" id="btnPrevStep">◀ Bước trước</button>
             <button class="btn btn-primary" id="btnAutoPlay">Phát tự động</button>
             <button class="btn btn-success" id="btnNextStep">Bước tiếp ▶</button>
           </div>
-
           <div id="computedSolverMsg" class="validation-msg" style="display:none;"></div>
           <div class="move-chips" id="solutionChips"></div>
         </div>
-
         <div class="guide-box">
           <h4>Cách theo dõi trực quan</h4>
           <ul>
@@ -737,7 +423,6 @@
         </div>
       </div>
 
-      <!-- Tab 3: Full Cases -->
       <div class="tab-content" id="tab-cases">
         <div class="toolbar-row">
           <input class="search-input" id="caseSearch" type="text" placeholder="Tìm trường hợp (Sune, T-Perm, Góc trắng...)" />
@@ -747,7 +432,6 @@
         <div id="casesList" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
 
-      <!-- Tab 4: Theory Guide -->
       <div class="tab-content" id="tab-guide">
         <div class="guide-box">
           <h4>Quy trình giải Rubik 3×3 đầy đủ (Layer-by-Layer → CFOP cơ bản)</h4>
@@ -761,12 +445,9 @@
         </div>
       </div>
 
-      <!-- Tab 5: Notation -->
       <div class="tab-content" id="tab-notation">
         <table>
-          <thead>
-            <tr><th>Ký hiệu</th><th>Mặt</th><th>Hướng xoay thuận (90°)</th><th>Thử</th></tr>
-          </thead>
+          <thead><tr><th>Ký hiệu</th><th>Mặt</th><th>Hướng xoay thuận (90°)</th><th>Thử</th></tr></thead>
           <tbody id="notationTableBody"></tbody>
         </table>
         <div class="guide-box">
@@ -826,37 +507,25 @@
     ];
 
     const STAGES = [
-      {
-        id: 't1', name: 'Tầng 1: Góc trắng',
-        cases: [
-          { title: 'Góc trắng ở R (nhìn sang phải)', sub: 'Đặt góc ngay trên ổ đích F-R', desc: 'Đưa góc trắng vào đáy bằng 1 cụm Sexy Move.', alg: "R U R' U'", g: [0,0,0,0,0,0,0,0,1] },
-          { title: 'Góc trắng ở F (nhìn ra trước)', sub: 'Đặt góc ngay trên ổ đích F-R', desc: 'Xoay U đưa góc vào vị trí đối xứng rồi hạ xuống.', alg: "U R U' R'", g: [0,0,0,0,0,0,0,0,2] },
-          { title: 'Góc trắng ở U (hướng lên trên)', sub: 'Góc nằm ở F-R-U', desc: 'Lặp 3 lần Sexy Move để lật trắng xuống đáy.', alg: "R U R' U' R U R' U' R U R' U'", g: [0,0,3,0,0,0,0,0,0] }
-        ]
-      },
-      {
-        id: 't2', name: 'Tầng 2: Cạnh giữa',
-        cases: [
-          { title: 'Đưa cạnh sang Phải', sub: 'Khớp tâm F, màu phụ trùng R', desc: 'Đẩy cạnh sang trái rồi chạy chuỗi tay phải.', alg: "U R U' R' U' F' U F", g: [0,0,0,0,0,2,0,0,0] },
-          { title: 'Đưa cạnh sang Trái', sub: 'Khớp tâm F, màu phụ trùng L', desc: 'Đẩy cạnh sang phải rồi chạy chuỗi tay trái.', alg: "U' L' U L U F U' F'", g: [0,0,0,2,0,0,0,0,0] }
-        ]
-      },
-      {
-        id: 'oll_full', name: 'OLL: Chữ thập & Góc',
-        cases: [
-          { title: 'OLL Cross (Chấm / L / Thẳng)', sub: 'Tạo chữ thập vàng', desc: 'Lặp công thức cho đến khi đủ 4 cạnh vàng.', alg: "F R U R' U' F'", g: [0,0,0,3,3,3,0,0,0] },
-          { title: 'OLL 27 — Sune', sub: '1 góc vàng đúng ở F-L', desc: 'Công thức chuẩn lật góc nhanh nhất.', alg: "R U R' U R U2 R'", g: [0,3,0,3,3,3,3,3,0] },
-          { title: 'OLL 26 — Anti-Sune', sub: '1 góc vàng đúng ở F-R', desc: 'Đối xứng ngược chiều với Sune.', alg: "R U2 R' U' R U' R'", g: [0,3,3,3,3,3,0,3,0] }
-        ]
-      },
-      {
-        id: 'pll_full', name: 'PLL: Hoàn tất',
-        cases: [
-          { title: 'Ua Perm', sub: 'Xoay 3 cạnh cùng chiều KĐH', desc: 'Đặt mặt khớp đủ 3 màu ra sau (B).', alg: "R U' R U R U R U' R' U' R2", g: [4,4,4,3,3,3,3,3,3] },
-          { title: 'H Perm', sub: 'Đổi 2 cặp cạnh đối diện', desc: 'Cạnh F↔B và L↔R đổi chỗ.', alg: "M2 U M2 U2 M2 U M2", g: [3,4,3,4,3,4,3,4,3] },
-          { title: 'T Perm', sub: 'Đổi 2 góc phải + 2 cạnh đối', desc: 'Hoán vị rất phổ biến.', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", g: [3,3,3,3,3,3,3,3,3] }
-        ]
-      }
+      { id: 't1', name: 'Tầng 1: Góc trắng', cases: [
+        { title: 'Góc trắng ở R (nhìn sang phải)', sub: 'Đặt góc ngay trên ổ đích F-R', desc: 'Đưa góc trắng vào đáy bằng 1 cụm Sexy Move.', alg: "R U R' U'", g: [0,0,0,0,0,0,0,0,1] },
+        { title: 'Góc trắng ở F (nhìn ra trước)', sub: 'Đặt góc ngay trên ổ đích F-R', desc: 'Xoay U đưa góc vào vị trí đối xứng rồi hạ xuống.', alg: "U R U' R'", g: [0,0,0,0,0,0,0,0,2] },
+        { title: 'Góc trắng ở U (hướng lên trên)', sub: 'Góc nằm ở F-R-U', desc: 'Lặp 3 lần Sexy Move để lật trắng xuống đáy.', alg: "R U R' U' R U R' U' R U R' U'", g: [0,0,3,0,0,0,0,0,0] }
+      ]},
+      { id: 't2', name: 'Tầng 2: Cạnh giữa', cases: [
+        { title: 'Đưa cạnh sang Phải', sub: 'Khớp tâm F, màu phụ trùng R', desc: 'Đẩy cạnh sang trái rồi chạy chuỗi tay phải.', alg: "U R U' R' U' F' U F", g: [0,0,0,0,0,2,0,0,0] },
+        { title: 'Đưa cạnh sang Trái', sub: 'Khớp tâm F, màu phụ trùng L', desc: 'Đẩy cạnh sang phải rồi chạy chuỗi tay trái.', alg: "U' L' U L U F U' F'", g: [0,0,0,2,0,0,0,0,0] }
+      ]},
+      { id: 'oll_full', name: 'OLL: Chữ thập & Góc', cases: [
+        { title: 'OLL Cross (Chấm / L / Thẳng)', sub: 'Tạo chữ thập vàng', desc: 'Lặp công thức cho đến khi đủ 4 cạnh vàng.', alg: "F R U R' U' F'", g: [0,0,0,3,3,3,0,0,0] },
+        { title: 'OLL 27 — Sune', sub: '1 góc vàng đúng ở F-L', desc: 'Công thức chuẩn lật góc nhanh nhất.', alg: "R U R' U R U2 R'", g: [0,3,0,3,3,3,3,3,0] },
+        { title: 'OLL 26 — Anti-Sune', sub: '1 góc vàng đúng ở F-R', desc: 'Đối xứng ngược chiều với Sune.', alg: "R U2 R' U' R U' R'", g: [0,3,3,3,3,3,0,3,0] }
+      ]},
+      { id: 'pll_full', name: 'PLL: Hoàn tất', cases: [
+        { title: 'Ua Perm', sub: 'Xoay 3 cạnh cùng chiều KĐH', desc: 'Đặt mặt khớp đủ 3 màu ra sau (B).', alg: "R U' R U R U R U' R' U' R2", g: [4,4,4,3,3,3,3,3,3] },
+        { title: 'H Perm', sub: 'Đổi 2 cặp cạnh đối diện', desc: 'Cạnh F↔B và L↔R đổi chỗ.', alg: "M2 U M2 U2 M2 U M2", g: [3,4,3,4,3,4,3,4,3] },
+        { title: 'T Perm', sub: 'Đổi 2 góc phải + 2 cạnh đối', desc: 'Hoán vị rất phổ biến.', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", g: [3,3,3,3,3,3,3,3,3] }
+      ]}
     ];
 
     const NOTATION_ROWS = [
@@ -874,7 +543,7 @@
     }
     document.querySelectorAll('.tab-btn').forEach(b => { b.onclick = () => activateTab(b.dataset.tab); });
 
-    // Color Net State
+    // ===== Trạng thái lưới màu =====
     let selectedColorKey = 'U';
     let netState = {};
     function resetNetState() {
@@ -896,9 +565,7 @@
       FACES.forEach(f => {
         const c = counts[f.key] || 0;
         const btn = document.createElement('button');
-        btn.className = 'swatch-pill'
-          + (f.key === selectedColorKey ? ' active' : '')
-          + (c === 9 ? ' done' : (c > 9 ? ' over' : ''));
+        btn.className = 'swatch-pill' + (f.key === selectedColorKey ? ' active' : '') + (c === 9 ? ' done' : (c > 9 ? ' over' : ''));
         btn.title = `${f.name}: ${c}/9`;
         btn.innerHTML = `<span class="swatch-dot" style="background:${f.color};"></span><span class="swatch-count">${c}/9</span>`;
         btn.onclick = () => { selectedColorKey = f.key; renderPalette(); };
@@ -922,10 +589,7 @@
           st.style.background = cObj.color;
           st.onclick = () => {
             netState[f.key][i] = selectedColorKey;
-            renderNet();
-            renderPalette();
-            validateNet();
-            applyNetTo3D(false);
+            renderNet(); renderPalette(); validateNet(); applyNetTo3D(false);
           };
           grid.appendChild(st);
         }
@@ -948,7 +612,6 @@
       return true;
     }
 
-    // Move pad & history
     const moveGrid = document.getElementById('moveGrid');
     MOVES.forEach(m => {
       const btn = document.createElement('button');
@@ -958,7 +621,7 @@
       moveGrid.appendChild(btn);
     });
 
-    // Cases
+    // ===== Full Cases =====
     let activeStage = 'all', searchTerm = '';
     const miniPalette = ['#1e293b', '#f8fafc', '#22c55e', '#facc15', '#38bdf8'];
     function renderCases() {
@@ -998,8 +661,7 @@
             <div class="alg-row">
               <code class="alg-code">${c.alg}</code>
               <button class="btn btn-success btn-sm" onclick="queueSequence('${c.alg.replace(/'/g, "\\'")}', true)">Minh họa 3D</button>
-            </div>
-          `;
+            </div>`;
           list.appendChild(card);
         });
       });
@@ -1015,12 +677,11 @@
         <td><span class="face-pill" style="background:${r.color};">${r.key}</span></td>
         <td><strong>${r.en}</strong></td>
         <td style="color:#cbd5e1;">${r.desc}</td>
-        <td><button class="btn btn-sm" onclick="queueSequence('${r.key}', true)">Thử</button></td>
-      `;
+        <td><button class="btn btn-sm" onclick="queueSequence('${r.key}', true)">Thử</button></td>`;
       notationBody.appendChild(tr);
     });
 
-    // Solver Plan & Guided Stepper
+    // ===== Kế hoạch giải & stepper =====
     let moveHistory = [];
     let solvePlan = [];
     let solveIndex = 0;
@@ -1053,11 +714,9 @@
     function renderSolutionPlan() {
       const rem = Math.max(0, solvePlan.length - solveIndex);
       document.getElementById('solveRemaining').textContent = solvePlan.length ? `${solveIndex}/${solvePlan.length} bước (còn ${rem})` : '0 bước';
-
       const badge = document.getElementById('stepBadge');
       const titleEl = document.getElementById('stepExplainTitle');
       const subEl = document.getElementById('stepExplainSub');
-
       if (!solvePlan.length) {
         badge.textContent = '✓';
         titleEl.textContent = 'Khối đang ở trạng thái sẵn sàng';
@@ -1073,11 +732,9 @@
         titleEl.textContent = `${m} — ${info[0]}`;
         subEl.textContent = info[1];
       }
-
       document.getElementById('btnPrevStep').disabled = solveIndex <= 0;
       document.getElementById('btnNextStep').disabled = solveIndex >= solvePlan.length;
       document.getElementById('btnAutoPlay').disabled = !solvePlan.length || solveIndex >= solvePlan.length;
-
       const chips = document.getElementById('solutionChips');
       chips.innerHTML = '';
       solvePlan.forEach((m, idx) => {
@@ -1101,7 +758,6 @@
       renderSolutionPlan();
       queueSequence(invertMove(m), false, true);
     };
-
     document.getElementById('btnNextStep').onclick = () => {
       if (isAnimating || solveIndex >= solvePlan.length) return;
       const m = solvePlan[solveIndex];
@@ -1109,7 +765,6 @@
       renderSolutionPlan();
       queueSequence(m, false, true);
     };
-
     document.getElementById('btnAutoPlay').onclick = () => {
       if (autoPlayTimer) { stopAutoPlay(); return; }
       if (solveIndex >= solvePlan.length) return;
@@ -1128,7 +783,6 @@
     };
 
     document.getElementById('btnClearLog').onclick = () => { moveHistory = []; updateHistoryUI(); rebuildSolutionPlan([]); };
-
     document.getElementById('btnUndo').onclick = () => {
       stopAutoPlay();
       if (isAnimating || !moveHistory.length) return;
@@ -1138,17 +792,18 @@
       queueSequence(invertMove(last), false, true);
     };
 
-    // Three.js 3D Cube + Direct Painting
+    // ===== Three.js: khối 3D & tô màu trực tiếp =====
     const wrap = document.getElementById('canvasWrap');
     const statusEl = document.getElementById('moveStatus');
     let scene, camera, renderer, cubeGroup, cubies = [];
     let isAnimating = false;
     const queue = [];
-    let interactionMode = 'paint'; // 'paint' | 'orbit' | 'direct'
+    let interactionMode = 'paint';
     const orbitQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.52, -0.68, 0, 'YXZ'));
     const raycaster = new THREE.Raycaster();
     const pointerNDC = new THREE.Vector2();
     let dragState = null;
+    let rotX = 0, rotY = 0;
 
     function setInteractionMode(mode) {
       interactionMode = mode;
@@ -1262,7 +917,6 @@
       const x = Math.round(mesh.position.x);
       const y = Math.round(mesh.position.y);
       const z = Math.round(mesh.position.z);
-
       let faceKey = null, idx = -1;
       if (matIdx === 0 && x === 1) { faceKey = 'R'; idx = (1 - y) * 3 + (z + 1); }
       else if (matIdx === 1 && x === -1) { faceKey = 'L'; idx = (1 - y) * 3 + (1 - z); }
@@ -1270,26 +924,21 @@
       else if (matIdx === 3 && y === -1) { faceKey = 'D'; idx = (1 - z) * 3 + (x + 1); }
       else if (matIdx === 4 && z === 1) { faceKey = 'F'; idx = (1 - y) * 3 + (x + 1); }
       else if (matIdx === 5 && z === -1) { faceKey = 'B'; idx = (1 - y) * 3 + (1 - x); }
-
       if (!faceKey || idx < 0) return;
       const fObj = FACES.find(f => f.key === selectedColorKey);
       if (!fObj) return;
       netState[faceKey][idx] = selectedColorKey;
       mesh.material[matIdx].color.setHex(fObj.hex);
-      renderNet();
-      renderPalette();
-      validateNet();
+      renderNet(); renderPalette(); validateNet();
     }
 
     function onPointerDown(e) {
       if (isAnimating) return;
       const hit = (interactionMode !== 'orbit') ? getHit(e.clientX, e.clientY) : null;
       if (interactionMode === 'paint') {
-        if (hit) {
-          dragState = { type: 'paint-or-orbit', startX: e.clientX, startY: e.clientY, hit, moved: false };
-        } else {
-          dragState = { type: 'orbit', startX: e.clientX, startY: e.clientY };
-        }
+        dragState = hit
+          ? { type: 'paint-or-orbit', startX: e.clientX, startY: e.clientY, hit, moved: false }
+          : { type: 'orbit', startX: e.clientX, startY: e.clientY };
         return;
       }
       if (interactionMode === 'direct' && hit) {
@@ -1335,11 +984,8 @@
       const cur = dragState;
       dragState = null;
       if (cur && cur.type === 'paint-or-orbit' && !cur.moved && cur.hit) {
-        try {
-          paintHitSticker(cur.hit);
-        } catch (err) {
-          statusEl.textContent = 'Lỗi tô màu ô, thử lại.';
-        }
+        try { paintHitSticker(cur.hit); }
+        catch (err) { statusEl.textContent = 'Lỗi tô màu ô, thử lại.'; }
       }
     }
 
@@ -1470,11 +1116,11 @@
       camReviewPanel.classList.remove('open');
       camPreviewImg.style.display = 'none';
       camPlaceholder.style.display = 'block';
-      renderSavedThumbs();
       camCaptureStep = 0;
       syncTargetFaceFromOrder();
       renderCamFacePills();
-    renderSavedThumbs();
+      renderSavedThumbs();
+      resetStability();
       renderNet(); renderPalette(); validateNet();
       buildCube();
       moveHistory = []; updateHistoryUI(); rebuildSolutionPlan([]);
@@ -1488,7 +1134,7 @@
       window.queueSequence(seq.join(' '), true);
     };
 
-    // 54-sticker Kociemba/CubeJS solver
+    // ===== Giải bằng CubeJS (Kociemba) =====
     const FACE_ORDER = ['U', 'R', 'F', 'D', 'L', 'B'];
     function getNetString54() { return FACE_ORDER.map(k => (netState[k] || Array(9).fill(k)).join('')).join(''); }
     function isSolved54(state) {
@@ -1543,9 +1189,9 @@
               msgBox.textContent = 'Đã tính xong lời giải từ 54 ô màu. Bấm "Bước tiếp ▶" hoặc "Phát tự động" để xem hướng dẫn.';
               return;
             }
-          } catch (e) { /* fallthrough */ }
+          } catch (e) { /* rơi xuống thông báo lỗi bên dưới */ }
           msgBox.className = 'validation-msg err';
-          msgBox.textContent = 'Trạng thái màu tự tô chưa khớp cấu trúc Rubik hợp lệ hoặc thiếu CubeJS. Bạn vẫn có thể dán chuỗi giải ở tab Nhập màu.';
+          msgBox.textContent = 'Trạng thái màu chưa khớp cấu trúc Rubik hợp lệ hoặc thiếu CubeJS. Bạn vẫn có thể dán chuỗi giải ở tab Nhập màu.';
         }, 20);
         return;
       }
@@ -1575,14 +1221,23 @@
       if (txt) { navigator.clipboard?.writeText(txt); statusEl.textContent = 'Đã copy lịch sử xoay'; }
     };
 
-    // Camera & Image Color Recognition for 6 Rubik faces (Single-button workflow)
+    // ===== Camera & nhận diện màu =====
     const CAM_CAPTURE_ORDER = ['U', 'R', 'F', 'D', 'L', 'B'];
+    const FACE_HINT = {
+      U: 'Mặt Trắng hướng lên trên',
+      R: 'Mặt Đỏ hướng về bạn, Trắng vẫn ở trên',
+      F: 'Mặt Xanh lá hướng về bạn, Trắng ở trên',
+      D: 'Mặt Vàng hướng về bạn, Xanh lá ở trên',
+      L: 'Mặt Cam hướng về bạn, Trắng ở trên',
+      B: 'Mặt Xanh dương hướng về bạn, Trắng ở trên'
+    };
     let camCaptureStep = 0;
     let camTargetFace = CAM_CAPTURE_ORDER[0];
     const camCapturedFaces = new Set();
     let camStream = null;
     let camRafId = null;
     let camOpening = false;
+    let frameCount = 0;
 
     const camVideo = document.getElementById('camVideo');
     const camPreviewImg = document.getElementById('camPreviewImg');
@@ -1592,17 +1247,133 @@
     const camStatus = document.getElementById('camStatus');
     const camFileInput = document.getElementById('camFileInput');
     const btnCaptureFace = document.getElementById('btnCaptureFace');
-
-    const CAM_REF_RGB = {
-      U: [242, 245, 249], // Trắng
-      R: [225, 58, 58],   // Đỏ
-      F: [34, 185, 94],   // Xanh lá
-      D: [245, 204, 21],  // Vàng
-      L: [242, 118, 28],  // Cam
-      B: [45, 118, 235]   // Xanh dương
-    };
-    const camCalibratedRefs = {}; // Optional per-session color refs from center sticker
+    const camReviewPanel = document.getElementById('camReviewPanel');
+    const camReviewTitle = document.getElementById('camReviewTitle');
+    const camReviewHint = document.getElementById('camReviewHint');
+    const camMatrixGrid = document.getElementById('camMatrixGrid');
+    const camSavedThumbs = document.getElementById('camSavedThumbs');
+    const camSavedPhotos = {};
+    const camReviewMatrix = {};
+    let camReviewFaceKey = null;
     let camLastCellDetails = [];
+
+    // Màu tham chiếu chuẩn của 6 mặt (sRGB)
+    const CAM_REF_RGB = {
+      U: [242, 245, 249], R: [225, 58, 58], F: [34, 185, 94],
+      D: [245, 204, 21], L: [242, 118, 28], B: [45, 118, 235]
+    };
+
+    // Hệ màu CIE Lab: khoảng cách ΔE khớp cảm nhận màu hơn HSV
+    const LIN = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    function rgbToLab(r, g, b) {
+      const R = LIN(r), G = LIN(g), B = LIN(b);
+      const X = (R * 0.4124 + G * 0.3576 + B * 0.1805) / 0.95047;
+      const Y = R * 0.2126 + G * 0.7152 + B * 0.0722;
+      const Z = (R * 0.0193 + G * 0.1192 + B * 0.9505) / 1.08883;
+      const f = t => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+      const fx = f(X), fy = f(Y), fz = f(Z);
+      return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+    }
+    const dLab = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    const REF_LAB = {};
+    for (const k of Object.keys(CAM_REF_RGB)) REF_LAB[k] = rgbToLab(...CAM_REF_RGB[k]);
+
+    // Cân bằng trắng theo ô tâm U (luôn trắng)
+    let wbGain = [1, 1, 1];
+    function updateWhiteBalance(measuredWhite) {
+      const t = CAM_REF_RGB.U;
+      wbGain = [0, 1, 2].map(i => Math.min(1.4, Math.max(0.7, t[i] / Math.max(1, measuredWhite[i]))));
+    }
+    const applyWB = (r, g, b) => [
+      Math.min(255, r * wbGain[0]), Math.min(255, g * wbGain[1]), Math.min(255, b * wbGain[2])
+    ];
+
+    // Phân loại 1 ô, kèm độ tin cậy (tỉ số khoảng cách tới màu gần thứ hai / gần nhất)
+    function classifySticker(rgb) {
+      const lab = rgbToLab(...applyWB(...rgb));
+      let best = null, d1 = Infinity, d2 = Infinity;
+      for (const k in REF_LAB) {
+        const d = dLab(lab, REF_LAB[k]);
+        if (d < d1) { d2 = d1; d1 = d; best = k; }
+        else if (d < d2) d2 = d;
+      }
+      return { key: best, conf: d2 / Math.max(d1, 1e-3) };
+    }
+
+    // Đọc 9 ô bằng median vùng lõi, bỏ viền và khe đen
+    const median = a => { a.sort((x, y) => x - y); return a[a.length >> 1]; };
+    function readGrid(ctx, gx, gy, cw, ch) {
+      const cells = [];
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+        const sx = Math.floor(gx + c * cw + cw * 0.25), sy = Math.floor(gy + r * ch + ch * 0.25);
+        const d = ctx.getImageData(sx, sy, Math.floor(cw * 0.5), Math.floor(ch * 0.5)).data;
+        const R = [], G = [], B = [];
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i] + d[i + 1] + d[i + 2] < 120) continue; // bỏ khe đen và bóng tối
+          R.push(d[i]); G.push(d[i + 1]); B.push(d[i + 2]);
+        }
+        if (R.length < 10) { cells.push({ key: null, conf: 0, rgb: null }); continue; }
+        const rgb = [median(R), median(G), median(B)];
+        cells.push({ ...classifySticker(rgb), rgb });
+      }
+      return cells;
+    }
+
+    // Đọc lưới 3x3 từ khung hình; giữ nguyên kiểu trả về để các hàm khác vẫn chạy
+    function sampleSourceGrid(source) {
+      const w = 300, h = 225;
+      camWorkCanvas.width = w; camWorkCanvas.height = h;
+      const ctx = camWorkCanvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(source, 0, 0, w, h);
+      const cells = readGrid(ctx, w * 0.14, h * 0.14, w * 0.72 / 3, h * 0.72 / 3);
+      if (camTargetFace === 'U' && cells[4].rgb) updateWhiteBalance(cells[4].rgb);
+      camLastCellDetails = cells.map(c => ({
+        key: c.key || 'U',
+        sharePct: c.key ? Math.min(99, Math.round((c.conf - 1) * 100)) : 0,
+        uncertain: !c.key || c.conf < 1.25
+      }));
+      return cells.map(c => c.key || 'U');
+    }
+
+    // Ổn định & kiểm tra tâm
+    const stab = { buf: [], need: 6 };
+    function resetStability() {
+      stab.buf = [];
+      document.getElementById('stabFill').style.width = '0%';
+    }
+    function stabilityCheck(cells) {
+      const sig = cells.map(c => c.key || '-').join('');
+      stab.buf.push(sig);
+      if (stab.buf.length > stab.need) stab.buf.shift();
+      const same = stab.buf.length === stab.need && stab.buf.every(s => s === sig) && !sig.includes('-');
+      return { stable: same, progress: stab.buf.filter(s => s === sig).length / stab.need };
+    }
+    function checkCenter(cells, faceKey) {
+      const center = cells[4].key;
+      return center && center !== faceKey
+        ? `⚠ Ô tâm đang là ${center}, không khớp mặt ${faceKey}. Kiểm tra lại hướng cầm khối.`
+        : null;
+    }
+
+    function livePreviewLoop() {
+      frameCount++;
+      if (camStream && camVideo.readyState >= 2 && frameCount % 3 === 0) {
+        try {
+          sampleSourceGrid(camVideo);
+          const { stable, progress } = stabilityCheck(camLastCellDetails);
+          document.getElementById('stabFill').style.width = Math.round(progress * 100) + '%';
+          const autoOn = document.getElementById('autoCapToggle').checked;
+          const warn = checkCenter(camLastCellDetails, camTargetFace);
+          if (warn) camStatus.textContent = warn;
+          else if (stable && autoOn) {
+            resetStability();
+            btnCaptureFace.click();
+            return; // luồng chụp đã tự dừng camera
+          } else camStatus.textContent = 'Giữ yên khối để tự chụp...';
+        } catch (e) {}
+      }
+      camRafId = requestAnimationFrame(livePreviewLoop);
+    }
 
     function buildCamOverlay() {
       camOverlayGrid.innerHTML = '';
@@ -1628,192 +1399,20 @@
         const isDone = camCapturedFaces.has(key);
         const isCurrent = key === camTargetFace;
         const canRetake = isDone || idx <= camCaptureStep;
-        btn.className = 'cam-face-btn'
-          + (isCurrent ? ' active' : '')
-          + (isDone ? ' captured' : '');
+        btn.className = 'cam-face-btn' + (isCurrent ? ' active' : '') + (isDone ? ' captured' : '');
         btn.textContent = `${idx + 1}.${key}` + (isDone ? ' ✓' : '');
         btn.disabled = !canRetake;
-        btn.title = isDone
-          ? `Bấm để chụp lại mặt ${key}`
-          : `Bước ${idx + 1}: Mặt ${key}`;
+        btn.title = isDone ? `Bấm để chụp lại mặt ${key}` : `Bước ${idx + 1}: Mặt ${key}`;
         btn.onclick = () => {
           if (!canRetake) return;
           camTargetFace = key;
           camCaptureStep = idx;
+          resetStability();
           renderCamFacePills();
           camStatus.textContent = `Đã chọn chụp lại mặt ${key} (bước ${idx + 1}/6). Ấn "Chụp và nhận diện mặt".`;
         };
         wrapPills.appendChild(btn);
       });
-    }
-
-    function rgbToHsv(r, g, b) {
-      const rn = r / 255, gn = g / 255, bn = b / 255;
-      const maxC = Math.max(rn, gn, bn);
-      const minC = Math.min(rn, gn, bn);
-      const d = maxC - minC;
-      let h = 0;
-      if (d > 1e-6) {
-        if (maxC === rn) h = ((gn - bn) / d) % 6;
-        else if (maxC === gn) h = (bn - rn) / d + 2;
-        else h = (rn - gn) / d + 4;
-        h *= 60;
-        if (h < 0) h += 360;
-      }
-      const s = maxC === 0 ? 0 : d / maxC;
-      const v = maxC;
-      return [h, s, v];
-    }
-
-    function hueDiffDeg(a, b) {
-      const d = Math.abs(a - b) % 360;
-      return d > 180 ? 360 - d : d;
-    }
-
-    function classifyRubikRGB(r, g, b) {
-      const [h, s, v] = rgbToHsv(r, g, b);
-      // Trắng (U): độ bão hòa thấp, độ sáng đủ cao
-      if (s < 0.24 && v > 0.52) return 'U';
-
-      // Nếu người dùng đã hiệu chuẩn tâm mặt hiện tại, ưu tiên so khớp gần nhất với bảng hiệu chuẩn
-      const refMap = Object.keys(camCalibratedRefs).length ? { ...CAM_REF_RGB, ...camCalibratedRefs } : CAM_REF_RGB;
-
-      // Phân tách rõ Đỏ (R) / Cam (L) / Vàng (D) / Xanh lá (F) / Xanh dương (B) bằng Hue + tỷ lệ R/G
-      if (s >= 0.24) {
-        if (h >= 72 && h <= 168) return 'F';       // Xanh lá
-        if (h >= 185 && h <= 275) return 'B';      // Xanh dương
-        if (h >= 44 && h < 72) return 'D';         // Vàng
-        if (h >= 24 && h < 44) {
-          // Vùng chuyển Cam - Vàng: dùng tỷ lệ G/R để tránh nhầm Cam thành Vàng
-          const ratioGR = g / Math.max(1, r);
-          return ratioGR > 0.66 ? 'D' : 'L';
-        }
-        if (h < 24 || h > 335) {
-          // Vùng chuyển Đỏ - Cam: dùng tỷ lệ G/R và độ sáng
-          const ratioGR = g / Math.max(1, r);
-          if (ratioGR > 0.30 && v > 0.45) return 'L';
-          return 'R';
-        }
-      }
-
-      let bestKey = 'U';
-      let bestScore = Infinity;
-      for (const k of Object.keys(refMap)) {
-        const [rr, gg, bb] = refMap[k];
-        const [rh, rs, rv] = rgbToHsv(rr, gg, bb);
-        const dh = hueDiffDeg(h, rh) / 45;
-        const ds = (s - rs) * 2.2;
-        const dv = (v - rv) * 1.1;
-        const score = dh * dh + ds * ds + dv * dv;
-        if (score < bestScore) { bestScore = score; bestKey = k; }
-      }
-      return bestKey;
-    }
-
-    function sampleSourceGrid(source) {
-      const w = 300, h = 225;
-      camWorkCanvas.width = w;
-      camWorkCanvas.height = h;
-      const ctx = camWorkCanvas.getContext('2d', { willReadFrequently: true });
-      ctx.drawImage(source, 0, 0, w, h);
-
-      const gx = w * 0.14, gy = h * 0.14;
-      const gw = w * 0.72, gh = h * 0.72;
-      const cw = gw / 3, ch = gh / 3;
-      const detected = [];
-      const cellDetails = [];
-
-      // Bước 1: hiệu chuẩn màu tâm mặt (r=1, c=1) bằng median vùng lõi
-      const cx0 = Math.floor(gx + cw + cw * 0.25);
-      const cy0 = Math.floor(gy + ch + ch * 0.25);
-      const crw = Math.max(4, Math.floor(cw * 0.5));
-      const crh = Math.max(4, Math.floor(ch * 0.5));
-      const cData = ctx.getImageData(cx0, cy0, crw, crh).data;
-      const crs = [], cgs = [], cbs = [];
-      for (let i = 0; i < cData.length; i += 4) {
-        crs.push(cData[i]); cgs.push(cData[i + 1]); cbs.push(cData[i + 2]);
-      }
-      if (crs.length) {
-        crs.sort((a, b) => a - b); cgs.sort((a, b) => a - b); cbs.sort((a, b) => a - b);
-        const cmid = Math.floor(crs.length / 2);
-        camCalibratedRefs[camTargetFace] = [crs[cmid], cgs[cmid], cbs[cmid]];
-      }
-
-      // Bước 2: tính diện tích (số pixel có trọng số) của từng màu trong mỗi ô 3x3
-      // Ưu tiên vùng lõi của ô để giảm nhiễu viền đen, nhưng vẫn đếm toàn bộ diện tích ô
-      // để khi góc chụp bị lẹm cạnh bên, màu chiếm diện tích lớn nhất sẽ thắng.
-      for (let r = 0; r < 3; r++) {
-        for (let c = 0; c < 3; c++) {
-          const x0 = Math.max(0, Math.floor(gx + c * cw + cw * 0.08));
-          const y0 = Math.max(0, Math.floor(gy + r * ch + ch * 0.08));
-          const rw = Math.max(6, Math.floor(cw * 0.84));
-          const rh = Math.max(6, Math.floor(ch * 0.84));
-          const data = ctx.getImageData(x0, y0, rw, rh).data;
-
-          const areaByColor = { U: 0, R: 0, F: 0, D: 0, L: 0, B: 0 };
-          const rgbSumByColor = {
-            U: [0, 0, 0, 0], R: [0, 0, 0, 0], F: [0, 0, 0, 0],
-            D: [0, 0, 0, 0], L: [0, 0, 0, 0], B: [0, 0, 0, 0]
-          };
-
-          const step = 2; // lấy mẫu đều ~1/4 diện tích nhưng giữ tỷ lệ diện tích chính xác
-          for (let py = 0; py < rh; py += step) {
-            const ny = (py + 0.5) / rh - 0.5;
-            for (let px = 0; px < rw; px += step) {
-              const nx = (px + 0.5) / rw - 0.5;
-              const idx = (py * rw + px) * 4;
-              const pr = data[idx], pg = data[idx + 1], pb = data[idx + 2];
-
-              // Bỏ qua viền đen/khung tối của rãnh Rubik
-              const maxRGB = Math.max(pr, pg, pb);
-              if (maxRGB < 38) continue;
-
-              // Trọng số lõi cao hơn nhẹ để chống lẹm góc, đồng thời vẫn phản ánh diện tích thực
-              const dist = Math.hypot(nx, ny);
-              const weight = dist < 0.36 ? 1.35 : (dist < 0.58 ? 1.0 : 0.75);
-
-              const key = classifyRubikRGB(pr, pg, pb);
-              areaByColor[key] += weight;
-              rgbSumByColor[key][0] += pr;
-              rgbSumByColor[key][1] += pg;
-              rgbSumByColor[key][2] += pb;
-              rgbSumByColor[key][3] += 1;
-            }
-          }
-
-          let bestKey = 'U';
-          let bestArea = -1;
-          let totalArea = 0;
-          for (const k of CAM_CAPTURE_ORDER) {
-            const a = areaByColor[k] || 0;
-            totalArea += a;
-            if (a > bestArea) {
-              bestArea = a;
-              bestKey = k;
-            }
-          }
-
-          const sharePct = totalArea > 0 ? Math.round((bestArea / totalArea) * 100) : 100;
-          detected.push(bestKey);
-          cellDetails.push({ key: bestKey, sharePct, areaByColor });
-
-          const dot = document.getElementById('camDot' + (r * 3 + c));
-          const fObj = FACES.find(f => f.key === bestKey) || FACES[0];
-          if (dot) {
-            dot.style.background = fObj.color;
-            dot.title = `Ô ${r * 3 + c + 1}: ${fObj.short} (~${sharePct}% diện tích)`;
-          }
-        }
-      }
-      camLastCellDetails = cellDetails;
-      return detected;
-    }
-
-    function livePreviewLoop() {
-      if (camStream && camVideo.readyState >= 2) {
-        try { sampleSourceGrid(camVideo); } catch (e) {}
-      }
-      camRafId = requestAnimationFrame(livePreviewLoop);
     }
 
     function stopCamera() {
@@ -1828,6 +1427,7 @@
     async function openCameraForCapture() {
       if (camOpening) return;
       camOpening = true;
+      resetStability();
       camStatus.textContent = `Đang mở camera cho mặt ${camTargetFace}...`;
       const mediaDevices = navigator.mediaDevices || navigator;
       const getUserMediaFn = (mediaDevices && mediaDevices.getUserMedia)
@@ -1842,7 +1442,6 @@
         camFileInput.click();
         return;
       }
-
       try {
         stopCamera();
         let stream = null;
@@ -1857,8 +1456,7 @@
         camPreviewImg.style.display = 'none';
         camPlaceholder.style.display = 'none';
         await camVideo.play().catch(() => {});
-        btnCaptureFace.textContent = 'Chụp và nhận diện mặt';
-        camStatus.textContent = `Camera đã mở — căn mặt ${camTargetFace} vào 9 ô rồi ấn "Chụp và nhận diện mặt" lần nữa.`;
+        camStatus.textContent = `${FACE_HINT[camTargetFace]}. Giữ yên khối để tự chụp.`;
         livePreviewLoop();
       } catch (err) {
         camStatus.textContent = 'Không mở được camera trực tiếp (hãy cấp quyền) — mở chụp ảnh...';
@@ -1867,15 +1465,6 @@
         camOpening = false;
       }
     }
-
-    const camSavedPhotos = {}; // faceKey -> dataUrl
-    const camReviewMatrix = {}; // faceKey -> array[9]
-    let camReviewFaceKey = null;
-
-    const camReviewPanel = document.getElementById('camReviewPanel');
-    const camReviewTitle = document.getElementById('camReviewTitle');
-    const camMatrixGrid = document.getElementById('camMatrixGrid');
-    const camSavedThumbs = document.getElementById('camSavedThumbs');
 
     function renderSavedThumbs() {
       if (!camSavedThumbs) return;
@@ -1903,33 +1492,37 @@
       });
     }
 
+    // Bảng sửa màu: ô không chắc chắn có viền nét đứt; ô tâm không sửa được
     function openReviewMatrix(faceKey, matrix9) {
       camReviewFaceKey = faceKey;
       camReviewMatrix[faceKey] = matrix9.slice(0, 9);
       const stepNum = CAM_CAPTURE_ORDER.indexOf(faceKey) + 1;
       const fInfo = FACES.find(f => f.key === faceKey);
-      camReviewTitle.textContent = `Ma trận ghi chú màu — Bước ${stepNum}/6: ${fInfo ? fInfo.name : faceKey}`;
-      camMatrixGrid.innerHTML = '';
+      camReviewTitle.textContent = `Ma trận màu — Bước ${stepNum}/6: ${fInfo ? fInfo.name : faceKey}`;
 
+      const unsure = [];
+      camMatrixGrid.innerHTML = '';
       camReviewMatrix[faceKey].forEach((colorKey, i) => {
         const cObj = FACES.find(f => f.key === colorKey) || FACES[0];
+        const isUnsure = !!(camLastCellDetails[i] && camLastCellDetails[i].uncertain);
+        if (isUnsure && i !== 4) unsure.push(i + 1);
         const cell = document.createElement('button');
         cell.type = 'button';
-        cell.className = 'cam-matrix-cell';
+        cell.className = 'cam-matrix-cell' + (isUnsure ? ' uncertain' : '');
         cell.style.background = cObj.color;
-        const detInfo = camLastCellDetails[i];
-        const pctText = detInfo ? ` · ${detInfo.sharePct}%` : '';
-        cell.title = `Ô ${i + 1}: ${cObj.short} (${cObj.key})${pctText} — bấm để đổi màu`;
-        cell.innerHTML = `<span class="m-key">${cObj.key}</span><span class="m-name">${cObj.short}${pctText}</span>`;
+        cell.title = `Ô ${i + 1}: ${cObj.short}`;
+        cell.innerHTML = `<span class="m-key">${cObj.key}</span><span class="m-name">${i === 4 ? 'tâm' : (isUnsure ? '?' : cObj.short)}</span>`;
         cell.onclick = () => {
-          const nextKey = selectedColorKey && selectedColorKey !== camReviewMatrix[faceKey][i]
-            ? selectedColorKey
-            : FACES[(FACES.findIndex(f => f.key === camReviewMatrix[faceKey][i]) + 1) % FACES.length].key;
-          camReviewMatrix[faceKey][i] = nextKey;
+          if (i === 4) { camReviewHint.textContent = 'Ô tâm là màu cố định của mặt, không sửa được.'; return; }
+          camReviewMatrix[faceKey][i] = selectedColorKey;
           openReviewMatrix(faceKey, camReviewMatrix[faceKey]);
         };
         camMatrixGrid.appendChild(cell);
       });
+
+      camReviewHint.textContent = unsure.length
+        ? `Ô cần kiểm tra (viền nét đứt): ${unsure.join(', ')}. Chọn màu trên thanh palette phía trên, rồi bấm ô để sửa.`
+        : 'Các ô đều rõ. Kiểm tra lại rồi xác nhận.';
       camReviewPanel.classList.add('open');
     }
 
@@ -1937,8 +1530,7 @@
       const snap = document.createElement('canvas');
       snap.width = 360;
       snap.height = 270;
-      const sctx = snap.getContext('2d');
-      sctx.drawImage(source, 0, 0, snap.width, snap.height);
+      snap.getContext('2d').drawImage(source, 0, 0, snap.width, snap.height);
       return snap.toDataURL('image/jpeg', 0.86);
     }
 
@@ -1954,7 +1546,7 @@
       stopCamera();
       openReviewMatrix(faceKey, detected);
       renderSavedThumbs();
-      camStatus.textContent = `Đã lưu ảnh mặt ${faceKey}. So sánh ma trận màu bên dưới rồi bấm "Xác nhận & lưu mặt này" (hoặc bấm ô để sửa).`;
+      camStatus.textContent = `Đã lưu ảnh mặt ${faceKey}. Kiểm tra ma trận màu bên dưới rồi bấm "Xác nhận & lưu mặt này".`;
     }
 
     document.getElementById('btnConfirmReviewMatrix').onclick = () => {
@@ -1962,10 +1554,7 @@
       const matrix9 = (camReviewMatrix[faceKey] || netState[faceKey]).slice(0, 9);
       netState[faceKey] = matrix9;
       camCapturedFaces.add(faceKey);
-      renderNet();
-      renderPalette();
-      validateNet();
-      applyNetTo3D(false);
+      renderNet(); renderPalette(); validateNet(); applyNetTo3D(false);
       renderSavedThumbs();
 
       const curIdx = CAM_CAPTURE_ORDER.indexOf(faceKey);
@@ -1976,7 +1565,7 @@
         camStatus.textContent = `Đã lưu mặt ${faceKey} (${camCapturedFaces.size}/6). Tiếp theo: mặt ${camTargetFace} (bước ${camCaptureStep + 1}/6).`;
       } else {
         renderCamFacePills();
-        camStatus.textContent = `Hoàn tất đủ 6/6 mặt (U → R → F → D → L → B). Có thể bấm "Tính lời giải từ 54 ô".`;
+        camStatus.textContent = 'Hoàn tất đủ 6/6 mặt (U → R → F → D → L → B). Có thể bấm "Tính lời giải từ 54 ô".';
       }
     };
 
@@ -2023,9 +1612,9 @@
       camStatus.textContent = `Đang mở camera chụp lại mặt ${camTargetFace}...`;
       await openCameraForCapture();
     };
+
     buildCamOverlay();
     renderCamFacePills();
-
     renderPalette();
     renderNet();
     init3D();
