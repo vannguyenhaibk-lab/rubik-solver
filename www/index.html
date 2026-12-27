@@ -1156,17 +1156,21 @@
     }
 
     function applyNetTo3D() {
-      if (!cubies.length) return;
+      if (!cubies.length || isAnimating) return;
+      buildCube();
+      moveHistory = [];
+      solvePlan = [];
+      solveIndex = 0;
+      updateHistoryUI();
+      renderSolutionPlan();
       const hexMap = { inner: 0x111827 };
       FACES.forEach(f => hexMap[f.key] = f.hex);
-      // Map each cubie's outer faces from netState based on its current integer position
       const idxMap = (r, c) => r * 3 + c;
       cubies.forEach(mesh => {
         const x = Math.round(mesh.position.x);
         const y = Math.round(mesh.position.y);
         const z = Math.round(mesh.position.z);
         const mats = mesh.material;
-        // BoxGeometry material order: +x(R), -x(L), +y(U), -y(D), +z(F), -z(B)
         mats[0].color.setHex(x === 1 ? hexMap[netState.R[idxMap(1 - y, z + 1)]] : hexMap.inner);
         mats[1].color.setHex(x === -1 ? hexMap[netState.L[idxMap(1 - y, 1 - z)]] : hexMap.inner);
         mats[2].color.setHex(y === 1 ? hexMap[netState.U[idxMap(z + 1, x + 1)]] : hexMap.inner);
@@ -1174,7 +1178,7 @@
         mats[4].color.setHex(z === 1 ? hexMap[netState.F[idxMap(1 - y, x + 1)]] : hexMap.inner);
         mats[5].color.setHex(z === -1 ? hexMap[netState.B[idxMap(1 - y, 1 - x)]] : hexMap.inner);
       });
-      statusEl.textContent = 'Đã áp màu 6 mặt lên khối 3D';
+      statusEl.textContent = 'Đã đồng bộ 54 ô màu lên khối 3D (reset lịch sử cũ)';
     }
 
     document.getElementById('btnValidateNet').onclick = validateNet;
@@ -1253,41 +1257,35 @@
       const mod = move.slice(1);
       const turns = mod === '2' ? 2 : (mod === "'" ? 3 : 1);
 
-      const cycle = (idxs) => {
-        const tmp = idxs.map(i => a[i]);
-        for (let i = 0; i < idxs.length; i++) {
-          a[idxs[(i + 1) % idxs.length]] = tmp[i];
-        }
+      const cycle4 = (x1, x2, x3, x4) => {
+        const lists = [x1, x2, x3, x4];
+        const prev = lists[3].slice();
+        for (let k = 3; k > 0; k--) lists[k].forEach((idx, j) => { a[idx] = lists[k - 1][j]; });
+        lists[0].forEach((idx, j) => { a[idx] = prev[j]; });
       };
 
       for (let t = 0; t < turns; t++) {
         if (face === 'U') {
           rotateFaceCW(a, 0);
-          cycle([9,10,11], [18,19,20], [36,37,38], [45,46,47]);
+          cycle4([9,10,11], [18,19,20], [36,37,38], [45,46,47]);
         } else if (face === 'D') {
           rotateFaceCW(a, 27);
-          cycle([24,25,26], [15,16,17], [51,52,53], [42,43,44]);
+          cycle4([24,25,26], [15,16,17], [51,52,53], [42,43,44]);
         } else if (face === 'R') {
           rotateFaceCW(a, 9);
-          cycle([2,5,8], [45,48,51], [29,32,35], [20,23,26]);
+          cycle4([2,5,8], [45,48,51], [29,32,35], [20,23,26]);
         } else if (face === 'L') {
           rotateFaceCW(a, 36);
-          cycle([0,3,6], [18,21,24], [27,30,33], [47,50,53]);
+          cycle4([0,3,6], [18,21,24], [27,30,33], [47,50,53]);
         } else if (face === 'F') {
           rotateFaceCW(a, 18);
-          cycle([6,7,8], [9,12,15], [29,28,27], [44,41,38]);
+          cycle4([6,7,8], [9,12,15], [29,28,27], [44,41,38]);
         } else if (face === 'B') {
           rotateFaceCW(a, 45);
-          cycle([2,1,0], [36,39,42], [33,34,35], [17,14,11]);
+          cycle4([2,1,0], [36,39,42], [33,34,35], [17,14,11]);
         }
       }
       return a.join('');
-      function cycle(x1,x2,x3,x4){
-        const lists=[x1,x2,x3,x4];
-        const prev=lists[3].slice();
-        for(let k=3;k>0;k--) lists[k].forEach((idx,j)=>a[idx]=lists[k-1][j]);
-        lists[0].forEach((idx,j)=>a[idx]=prev[j]);
-      }
     }
 
     // Lightweight IDA* / BFS-assisted solver for 54-state using cubejs if available, else local Kociemba-inspired Phase1+Phase2 search
@@ -1362,20 +1360,9 @@
         }
       }
 
-      // 4) Fallback: if user has moveHistory from 3D/scramble, offer exact inverse solution
-      if (moveHistory.length) {
-        const rev = moveHistory.slice().reverse().map(inv);
-        return {
-          ok: true,
-          engine: 'Reverse History Fallback (trạng thái sâu >6 bước)',
-          moves: rev,
-          note: 'Trạng thái 54 ô vượt quá giới hạn tìm kiếm offline 6 bước; đang dùng chuỗi đảo ngược từ lịch sử xoay.'
-        };
-      }
-
       return {
         ok: false,
-        reason: 'Trạng thái 54 ô quá sâu cho bộ tìm kiếm offline 6 bước và chưa tải được thư viện CubeJS (cần mạng hoặc npm cubejs).'
+        reason: 'Chưa tải được CubeJS Two-Phase Solver (cần mạng hoặc bundle ./vendor/cubejs/) và trạng thái vượt quá độ sâu tìm kiếm offline 6 bước. Nếu chỉ muốn đảo ngược lịch sử xoay hiện tại, hãy dùng nút "Giải ngược về Solved".'
       };
     }
 
