@@ -1480,39 +1480,11 @@
       return bestMove;
     }
 
-    // Đồng bộ lưới 3×3 từ vị trí + quaternion thật của các cubie sau khi xoay
-    function syncNetFromCubies() {
-      if (CUBE_SIZE !== 3 || !cubies.length) return;
-      const next = {};
-      FACES.forEach(f => { next[f.key] = Array(9).fill(f.key); });
-      const worldN = new THREE.Vector3();
-      const keyForNormal = (v) => {
-        if (v.x > 0.7) return 'R';
-        if (v.x < -0.7) return 'L';
-        if (v.y > 0.7) return 'U';
-        if (v.y < -0.7) return 'D';
-        if (v.z > 0.7) return 'F';
-        return 'B';
-      };
-      cubies.forEach(mesh => {
-        const p = [Math.round(mesh.position.x), Math.round(mesh.position.y), Math.round(mesh.position.z)];
-        NORMALS.forEach((n, m) => {
-          const onSurface = p[0] * n[0] + p[1] * n[1] + p[2] * n[2] === 1;
-          if (!onSurface) return;
-          const stickerColorKey = mesh.userData.stickerColors && mesh.userData.stickerColors[m];
-          if (!stickerColorKey) return;
-          worldN.set(n[0], n[1], n[2]).applyQuaternion(mesh.quaternion);
-          const fk = keyForNormal(worldN);
-          const wp = [
-            Math.round(p[0]), Math.round(p[1]), Math.round(p[2])
-          ];
-          const v = new THREE.Vector3(n[0], n[1], n[2]).applyQuaternion(mesh.quaternion);
-          const wn = [Math.round(v.x), Math.round(v.y), Math.round(v.z)];
-          const [slotFace, slotIdx] = locate(wp, wn);
-          if (slotFace === fk) next[fk][slotIdx] = stickerColorKey;
-        });
-      });
-      FACES.forEach(f => { netState[f.key] = next[f.key]; });
+    // Đồng bộ lưới 3×3 bằng phép biến đổi nhóm (không đọc ngược quaternion tích lũy)
+    // Giữ nguyên số lượng 9 ô/màu bất biến sau mọi chuỗi xoay / trộn / M,E,S
+    function syncNetFromCubies(spec) {
+      if (CUBE_SIZE !== 3 || !spec) return;
+      applyTo(netState, spec);
     }
 
     function processQueue() {
@@ -1564,7 +1536,7 @@
         });
         cubeGroup.remove(pivot);
         if (CUBE_SIZE === 3) {
-          syncNetFromCubies();
+          syncNetFromCubies(spec);
           refreshNetUI();
         }
         isAnimating = false;
