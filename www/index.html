@@ -131,6 +131,7 @@
       padding: 6px 2px; font-weight: 700; font-size: 0.76rem; cursor: pointer;
     }
     .move-btn.slice-btn { background: #172554; border-color: #3b82f6; color: #bfdbfe; }
+    .move-btn.rot-btn { background: #3b1f47; border-color: #a855f7; color: #e9d5ff; }
     .move-btn:hover { background: #1c355c; border-color: var(--accent); color: #fff; }
     .log-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -256,6 +257,15 @@
           <button class="mode-btn" data-size="6">6×6</button>
         </div>
         <span id="sizeBadge" style="font-size:0.72rem;color:#7dd3fc;">3×3 · Kociemba</span>
+      </div>
+      <div class="size-bar" id="layerBar" style="background:#08101e;justify-content:flex-start;gap:6px;">
+        <span>Tầng xoay:</span>
+        <div class="mode-switch" id="layerSwitch">
+          <button class="mode-btn active" data-depth="1">Lớp 1 (ngoài)</button>
+          <button class="mode-btn" data-depth="2">Lớp 2</button>
+          <button class="mode-btn" data-depth="3" id="layer3Btn" style="display:none;">Lớp 3</button>
+        </div>
+        <span id="layerHint" style="font-size:0.72rem;color:#94a3b8;">Kéo trực tiếp ở chế độ "Xoay tầng" để xoay đúng lát</span>
       </div>
       <div class="viewer-top">
         <div class="mode-switch">
@@ -392,6 +402,7 @@
     // 1. CẤU HÌNH NƯỚC ĐI CHUẨN WCA / KHỐI THẬT (2×2–6×6)
     // =====================================================================
     let CUBE_SIZE = 3; // 2, 3, 4, 5, 6
+    let activeLayerDepth = 1; // 1 = lớp ngoài, 2 = lớp 2, 3 = lớp 3 (5x5/6x6)
 
     const SLICE_EXPAND = {
       'M':  ['R', "L'"],  "M'": ["R'", 'L'],  'M2': ['R2', 'L2'],
@@ -402,6 +413,7 @@
     const BASE_MOVES  = ['R',"R'",'R2','L',"L'",'L2','U',"U'",'U2','D',"D'",'D2','F',"F'",'F2','B',"B'",'B2'];
     const WIDE_MOVES  = ['Rw',"Rw'",'Rw2','Lw',"Lw'",'Lw2','Uw',"Uw'",'Uw2','Dw',"Dw'",'Dw2','Fw',"Fw'",'Fw2','Bw',"Bw'",'Bw2'];
     const SLICE_MOVES = ['M',"M'",'M2','E',"E'",'E2','S',"S'",'S2'];
+    const ROT_MOVES   = ['x',"x'",'x2','y',"y'",'y2','z',"z'",'z2'];
     const MOVES       = [...BASE_MOVES, ...SLICE_MOVES, ...WIDE_MOVES];
 
     function expandToken(tok) {
@@ -453,7 +465,16 @@
       'Fw2': ['Xoay 2 lớp Trước 180°', 'Quay nửa vòng 2 tầng trước'],
       'Bw': ['Xoay 2 lớp Sau (B + S\')', 'Xoay khối 2 tầng sau'],
       "Bw'":['Xoay ngược 2 lớp Sau', 'Xoay ngược khối 2 tầng sau'],
-      'Bw2': ['Xoay 2 lớp Sau 180°', 'Quay nửa vòng 2 tầng sau']
+      'Bw2': ['Xoay 2 lớp Sau 180°', 'Quay nửa vòng 2 tầng sau'],
+      'x':  ['Xoay toàn khối theo trục R (x)', 'Đưa mặt Trước (F) lên Trên (U)'],
+      "x'": ['Xoay toàn khối ngược trục R (x')', 'Đưa mặt Trên (U) ra Trước (F)'],
+      'x2': ['Xoay toàn khối x2 180°', 'Lật ngược khối trên/dưới theo trục X'],
+      'y':  ['Xoay toàn khối theo trục U (y)', 'Đưa mặt Phải (R) ra Trước (F)'],
+      "y'": ['Xoay toàn khối ngược trục U (y')', 'Đưa mặt Trái (L) ra Trước (F)'],
+      'y2': ['Xoay toàn khối y2 180°', 'Xoay nửa vòng khối sang mặt Sau'],
+      'z':  ['Xoay toàn khối theo trục F (z)', 'Xoay nghiêng toàn khối cùng chiều KĐH'],
+      "z'": ['Xoay toàn khối ngược trục F (z')', 'Xoay nghiêng toàn khối ngược chiều KĐH'],
+      'z2': ['Xoay toàn khối z2 180°', 'Lộn ngược toàn khối theo mặt Trước']
     };
     const FACES = [
       { key: 'U', name: 'Trên (U)', short: 'Trắng', color: '#f8fafc', hex: 0xf8fafc },
@@ -502,7 +523,10 @@
       { key: 'B', color: '#3b82f6', en: 'Back', desc: 'Mặt sau — cùng chiều' },
       { key: 'M', color: '#60a5fa', en: 'Middle (layer 0)', desc: 'Tầng giữa dọc — xoay thật trên 3D' },
       { key: 'E', color: '#60a5fa', en: 'Equatorial (layer 0)', desc: 'Tầng giữa ngang — xoay thật trên 3D' },
-      { key: 'S', color: '#60a5fa', en: 'Standing (layer 0)', desc: 'Tầng giữa sâu — xoay thật trên 3D' }
+      { key: 'S', color: '#60a5fa', en: 'Standing (layer 0)', desc: 'Tầng giữa sâu — xoay thật trên 3D' },
+      { key: 'x', color: '#c084fc', en: 'Cube Rotate X', desc: 'Xoay toàn khối theo chiều R' },
+      { key: 'y', color: '#c084fc', en: 'Cube Rotate Y', desc: 'Xoay toàn khối theo chiều U' },
+      { key: 'z', color: '#c084fc', en: 'Cube Rotate Z', desc: 'Xoay toàn khối theo chiều F' }
     ];
 
     function activateTab(tabName) {
@@ -574,7 +598,7 @@
         for (let i = 0; i < 9; i++) {
           const s = stickerPos(f.key, i);
           let p = s.p, n = s.n;
-          if (p[AX] === spec.layer) {
+          if (spec.isCubeRot || p[AX] === spec.layer) {
             for (let t = 0; t < turns; t++) { p = rot90(p, AX); n = rot90(n, AX); }
           }
           const [nk, ni] = locate(p, n);
@@ -639,20 +663,51 @@
     const moveGrid = document.getElementById('moveGrid');
     function renderMoveGrid() {
       moveGrid.innerHTML = '';
-      const list = CUBE_SIZE >= 4 ? [...BASE_MOVES, ...SLICE_MOVES, ...WIDE_MOVES] : [...BASE_MOVES, ...SLICE_MOVES];
+      const inner2 = CUBE_SIZE >= 4 ? ['2R',"2R'",'2L',"2L'",'2U',"2U'",'2D',"2D'",'2F',"2F'",'2B',"2B'"] : [];
+      const inner3 = CUBE_SIZE >= 5 ? ['3R',"3R'",'3L',"3L'",'3U',"3U'",'3D',"3D'",'3F',"3F'",'3B',"3B'"] : [];
+      const list = CUBE_SIZE >= 4
+        ? [...BASE_MOVES, ...inner2, ...inner3, ...(CUBE_SIZE % 2 === 1 ? SLICE_MOVES : []), ...WIDE_MOVES, ...ROT_MOVES]
+        : [...BASE_MOVES, ...SLICE_MOVES, ...ROT_MOVES];
       list.forEach(m => {
         const btn = document.createElement('button');
         const isSlice = !!SLICE_EXPAND[m];
         const isWide = m.includes('w');
-        btn.className = 'move-btn' + (isSlice ? ' slice-btn' : '');
+        const isRot = ROT_MOVES.includes(m);
+        btn.className = 'move-btn' + (isSlice ? ' slice-btn' : (isRot ? ' rot-btn' : ''));
         btn.textContent = m;
         if (isSlice) btn.title = 'Tầng giữa (xoay thật trên 3D)';
         else if (isWide) btn.title = 'Xoay 2 lớp (wide move)';
+        else if (isRot) btn.title = 'Xoay toàn khối';
         btn.onclick = () => queueSequence(m, true);
         moveGrid.appendChild(btn);
       });
     }
     renderMoveGrid();
+
+    function updateLayerUI() {
+      const l3 = document.getElementById('layer3Btn');
+      if (l3) l3.style.display = CUBE_SIZE >= 5 ? '' : 'none';
+      const l2 = document.querySelector('#layerSwitch [data-depth="2"]');
+      if (l2) l2.style.display = CUBE_SIZE >= 3 ? '' : 'none';
+      document.querySelectorAll('#layerSwitch .mode-btn').forEach(b => {
+        b.classList.toggle('active', parseInt(b.dataset.depth, 10) === activeLayerDepth);
+      });
+      const hint = document.getElementById('layerHint');
+      if (hint) {
+        if (CUBE_SIZE === 2) hint.textContent = '2×2 chỉ có 1 lớp mỗi mặt';
+        else if (activeLayerDepth === 1) hint.textContent = 'Đang chọn lớp ngoài (kéo ở "Xoay tầng" để xoay lát)';
+        else hint.textContent = `Đang chọn lớp ${activeLayerDepth} (kéo ở "Xoay tầng" để xoay lát bên trong)`;
+      }
+      renderMoveGrid();
+    }
+    document.querySelectorAll('#layerSwitch .mode-btn').forEach(btn => {
+      btn.onclick = () => {
+        activeLayerDepth = parseInt(btn.dataset.depth, 10) || 1;
+        updateLayerUI();
+      };
+    });
+    updateLayerUI();
+
 
     // =====================================================================
     // 3. Full Cases
@@ -1181,6 +1236,8 @@
         CUBE_SIZE = nextSize;
         document.querySelectorAll('#sizeSwitch .mode-btn').forEach(b => b.classList.toggle('active', b === btn));
         document.getElementById('sizeBadge').textContent = CUBE_SIZE === 3 ? '3×3 · Kociemba' : `${CUBE_SIZE}×${CUBE_SIZE} · Hoàn nguyên 3D`;
+        activeLayerDepth = 1;
+        updateLayerUI();
         queue.length = 0;
         moveHistory = [];
         if (CUBE_SIZE === 3) netState = solvedNet();
@@ -1413,10 +1470,17 @@
 
     function getMoveSpec(token) {
       if (typeof token !== 'string' || !token) return null;
-      const wide = token.length >= 2 && token[1] === 'w';
-      const face = token[0];
-      const mod = wide ? token.slice(2) : token.slice(1);
-      let axis = 'x', sign = 1, isSlice = false, angleSign = -1;
+      let idx = 0;
+      let depth = 1;
+      if (token[0] >= '2' && token[0] <= '6') {
+        depth = parseInt(token[0], 10);
+        idx = 1;
+      }
+      const face = token[idx];
+      if (!face) return null;
+      const wide = token[idx + 1] === 'w';
+      const mod = token.slice(idx + (wide ? 2 : 1));
+      let axis = 'x', sign = 1, isSlice = false, isCubeRot = false, angleSign = -1;
       switch (face) {
         case 'R': axis = 'x'; sign =  1; angleSign = -1; break;
         case 'L': axis = 'x'; sign = -1; angleSign =  1; break;
@@ -1427,26 +1491,35 @@
         case 'F': axis = 'z'; sign =  1; angleSign = -1; break;
         case 'B': axis = 'z'; sign = -1; angleSign =  1; break;
         case 'S': axis = 'z'; sign =  0; isSlice = true; angleSign = -1; break;
+        case 'x': axis = 'x'; sign =  0; isCubeRot = true; angleSign = -1; break;
+        case 'y': axis = 'y'; sign =  0; isCubeRot = true; angleSign = -1; break;
+        case 'z': axis = 'z'; sign =  0; isCubeRot = true; angleSign = -1; break;
         default: return null;
       }
       let turns = 1;
       if (mod === "'") angleSign *= -1;
       else if (mod === '2') turns = 2;
       else if (mod !== '') return null;
-      return { axis, sign, isSlice, wide, layer: sign, angle: angleSign * (Math.PI / 2) * turns };
+      const exactLayer = idx === 1 && !wide;
+      return { axis, sign, isSlice, isCubeRot, wide, exactLayer, depth, layer: sign, angle: angleSign * (Math.PI / 2) * turns };
     }
 
     function matchesLayer(coord, spec, half) {
       const eps = 0.25;
+      if (spec.isCubeRot) return true;
       if (spec.isSlice) {
         if (CUBE_SIZE % 2 === 0) return false;
         return Math.abs(coord) < eps;
       }
-      const outer = spec.sign * half;
-      if (Math.abs(coord - outer) < eps) return true;
-      if (spec.wide && CUBE_SIZE >= 3) {
-        const inner = spec.sign * (half - 1);
-        return Math.abs(coord - inner) < eps;
+      const maxDepth = CUBE_SIZE;
+      const d = Math.min(Math.max(1, spec.depth || 1), maxDepth);
+      const targetCoord = spec.sign * (half - (d - 1));
+      if (spec.exactLayer) {
+        return Math.abs(coord - targetCoord) < eps;
+      }
+      for (let k = 1; k <= (spec.wide ? Math.max(2, d) : d); k++) {
+        const c = spec.sign * (half - (k - 1));
+        if (Math.abs(coord - c) < eps) return true;
       }
       return false;
     }
@@ -1461,10 +1534,10 @@
       );
       if (dragNDC.length() < 1e-4) return null;
       const dragDir = dragNDC.clone().normalize();
-      const candidateMoves = [
-        'R',"R'",'L',"L'",'U',"U'",'D',"D'",'F',"F'",'B',"B'",
-        'M',"M'",'E',"E'",'S',"S'"
-      ];
+      const prefix = (CUBE_SIZE >= 4 && activeLayerDepth > 1) ? String(activeLayerDepth) : '';
+      const candidateMoves = prefix
+        ? [prefix+'R',prefix+"R'",prefix+'L',prefix+"L'",prefix+'U',prefix+"U'",prefix+'D',prefix+"D'",prefix+'F',prefix+"F'",prefix+'B',prefix+"B'"]
+        : ['R',"R'",'L',"L'",'U',"U'",'D',"D'",'F',"F'",'B',"B'",'M',"M'",'E',"E'",'S',"S'"];
       let bestMove = null, bestScore = 0.25;
       for (const m of candidateMoves) {
         const spec = getMoveSpec(m);
