@@ -104,18 +104,18 @@
       flex-direction: column;
       overflow: hidden;
     }
-    .viewer-card { min-height: 540px; }
+    .viewer-card { min-height: 490px; }
     @media (max-width: 1000px) {
       .viewer-card {
         position: sticky;
         top: 48px;
         z-index: 20;
         min-height: 0;
-        max-height: 74svh;
+        max-height: 64svh;
         box-shadow: 0 10px 26px rgba(2, 6, 23, 0.65);
       }
-      .viewer-card.pad-open { max-height: 84svh; }
-      .viewer-card .canvas-wrap { min-height: 330px; flex: 1 1 auto; }
+      .viewer-card.pad-open { max-height: 76svh; }
+      .viewer-card .canvas-wrap { min-height: 280px; flex: 1 1 auto; }
     }
 
     .viewer-top {
@@ -346,6 +346,83 @@
     }
     .validation-msg.ok { border-color: rgba(34,197,94,0.5); color: #86efac; }
     .validation-msg.err { border-color: rgba(239,68,68,0.5); color: #fca5a5; }
+    .cam-box {
+      background: #080d19;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cam-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 290px;
+      background: #020617;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 1px solid #263554;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cam-stage video, .cam-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .cam-overlay-grid {
+      position: absolute;
+      inset: 14%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      pointer-events: none;
+    }
+    .cam-cell-preview {
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      border-radius: 8px;
+      box-shadow: 0 0 0 999px rgba(2, 6, 23, 0.28);
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 3px;
+    }
+    .cam-cell-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1.5px solid #020617;
+      background: transparent;
+    }
+    .cam-face-pills {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .cam-face-btn {
+      padding: 6px 4px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #0d1526;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .cam-face-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.2);
+      color: #fff;
+    }
+    .cam-face-btn.captured {
+      border-color: rgba(34, 197, 94, 0.7);
+      color: #86efac;
+    }
 
     /* Step-by-step guided solver card */
     .stepper-card {
@@ -501,6 +578,34 @@
       <!-- Tab 1: Enlarged 54-sticker manual input -->
       <div class="tab-content active" id="tab-colornet">
         <div class="guide-box">
+          <h4>Chụp ảnh / Tải ảnh nhận diện màu từng mặt (6 mặt)</h4>
+          <div class="cam-box">
+            <div class="cam-face-pills" id="camFacePills"></div>
+            <div class="cam-stage" id="camStage">
+              <video id="camVideo" autoplay playsinline muted style="display:none;"></video>
+              <img id="camPreviewImg" alt="Ảnh mặt Rubik" style="display:none;" />
+              <div id="camPlaceholder" style="color:#94a3b8;font-size:0.8rem;padding:14px;text-align:center;">
+                Bật camera hoặc chọn ảnh chụp mặt Rubik để tự động nhận diện 9 ô màu (lưới 3×3 nằm giữa khung).
+              </div>
+              <div class="cam-overlay-grid" id="camOverlayGrid"></div>
+            </div>
+            <div class="toolbar-row">
+              <button class="btn btn-primary btn-sm" id="btnStartCam">Bật camera</button>
+              <button class="btn btn-success btn-sm" id="btnCaptureFace">Chụp &amp; nhận diện mặt</button>
+              <label class="btn btn-sm" style="margin:0;cursor:pointer;">
+                Chọn ảnh
+                <input type="file" id="camFileInput" accept="image/*" capture="environment" style="display:none;" />
+              </label>
+              <button class="btn btn-sm" id="btnStopCam">Tắt cam</button>
+            </div>
+            <div id="camStatus" style="font-size:0.76rem;color:#cbd5e1;">
+              Chưa chụp mặt nào (0/6). Chọn mặt U/R/F/D/L/B rồi chụp hoặc tải ảnh.
+            </div>
+          </div>
+          <canvas id="camWorkCanvas" style="display:none;"></canvas>
+        </div>
+
+        <div class="guide-box">
           <h4>Tô màu 6 mặt (chạm thẳng trên khối 3D hoặc lưới 54 ô bên dưới)</h4>
           <div class="net-grid" id="netGrid"></div>
           <div class="toolbar-row" style="margin-top:10px;">
@@ -638,10 +743,10 @@
     };
 
     const FACES = [
-      { key: 'U', name: 'Trên (U)', short: 'Vàng', color: '#facc15', hex: 0xfacc15 },
+      { key: 'U', name: 'Trên (U)', short: 'Trắng', color: '#f8fafc', hex: 0xf8fafc },
       { key: 'R', name: 'Phải (R)', short: 'Đỏ', color: '#ef4444', hex: 0xef4444 },
       { key: 'F', name: 'Trước (F)', short: 'Xanh lá', color: '#22c55e', hex: 0x22c55e },
-      { key: 'D', name: 'Dưới (D)', short: 'Trắng', color: '#f8fafc', hex: 0xf8fafc },
+      { key: 'D', name: 'Dưới (D)', short: 'Vàng', color: '#facc15', hex: 0xfacc15 },
       { key: 'L', name: 'Trái (L)', short: 'Cam', color: '#f97316', hex: 0xf97316 },
       { key: 'B', name: 'Sau (B)', short: 'Xanh dương', color: '#3b82f6', hex: 0x3b82f6 }
     ];
@@ -966,7 +1071,7 @@
     let isAnimating = false;
     const queue = [];
     let interactionMode = 'paint'; // 'paint' | 'orbit' | 'direct'
-    let rotX = 0.52, rotY = -0.68;
+    const orbitQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.52, -0.68, 0, 'YXZ'));
     const raycaster = new THREE.Raycaster();
     const pointerNDC = new THREE.Vector2();
     let dragState = null;
@@ -1003,8 +1108,8 @@
       }
       scene = new THREE.Scene();
       const w = wrap.clientWidth || 440, h = wrap.clientHeight || 360;
-      camera = new THREE.PerspectiveCamera(34, w / h, 0.1, 100);
-      camera.position.set(0, 0, 6.45);
+      camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 100);
+      camera.position.set(0, 0, 7.6);
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(w, h);
@@ -1016,7 +1121,7 @@
       scene.add(dir);
 
       cubeGroup = new THREE.Group();
-      cubeGroup.rotation.set(rotX, rotY, 0);
+      cubeGroup.quaternion.copy(orbitQuat);
       scene.add(cubeGroup);
       buildCube();
 
@@ -1046,7 +1151,7 @@
       while (cubeGroup.children.length) cubeGroup.remove(cubeGroup.children[0]);
       cubies = [];
       const geo = new THREE.BoxGeometry(0.95, 0.95, 0.95);
-      const colors = { R: 0xef4444, L: 0xf97316, U: 0xfacc15, D: 0xf8fafc, F: 0x22c55e, B: 0x3b82f6, inner: 0x111827 };
+      const colors = { R: 0xef4444, L: 0xf97316, U: 0xf8fafc, D: 0xfacc15, F: 0x22c55e, B: 0x3b82f6, inner: 0x111827 };
       for (let x = -1; x <= 1; x++) {
         for (let y = -1; y <= 1; y++) {
           for (let z = -1; z <= 1; z++) {
@@ -1127,9 +1232,10 @@
       if (dragState.type === 'paint-or-orbit') {
         if (Math.hypot(dx, dy) > 8) {
           dragState.moved = true;
-          rotY += dx * 0.0085;
-          rotX = Math.max(-1.45, Math.min(1.45, rotX + dy * 0.0085));
-          cubeGroup.rotation.set(rotX, rotY, 0);
+          const qY = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), dx * 0.009);
+          const qX = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), dy * 0.009);
+          orbitQuat.premultiply(qY).premultiply(qX).normalize();
+          cubeGroup.quaternion.copy(orbitQuat);
           dragState.startX = e.clientX;
           dragState.startY = e.clientY;
         }
@@ -1381,6 +1487,208 @@
       const txt = moveHistory.join(' ');
       if (txt) { navigator.clipboard?.writeText(txt); statusEl.textContent = 'Đã copy lịch sử xoay'; }
     };
+
+    // Camera & Image Color Recognition for 6 Rubik faces
+    let camTargetFace = 'U';
+    const camCapturedFaces = new Set();
+    let camStream = null;
+    let camRafId = null;
+    let camLastImageSource = null; // HTMLVideoElement or HTMLImageElement
+
+    const camVideo = document.getElementById('camVideo');
+    const camPreviewImg = document.getElementById('camPreviewImg');
+    const camPlaceholder = document.getElementById('camPlaceholder');
+    const camOverlayGrid = document.getElementById('camOverlayGrid');
+    const camWorkCanvas = document.getElementById('camWorkCanvas');
+    const camStatus = document.getElementById('camStatus');
+
+    const CAM_REF_RGB = {
+      U: [242, 245, 249], // Trắng
+      R: [225, 58, 58],   // Đỏ
+      F: [34, 185, 94],   // Xanh lá
+      D: [245, 204, 21],  // Vàng
+      L: [242, 118, 28],  // Cam
+      B: [45, 118, 235]   // Xanh dương
+    };
+
+    function buildCamOverlay() {
+      camOverlayGrid.innerHTML = '';
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'cam-cell-preview';
+        cell.innerHTML = '<span class="cam-cell-dot" id="camDot' + i + '"></span>';
+        camOverlayGrid.appendChild(cell);
+      }
+    }
+
+    function renderCamFacePills() {
+      const wrapPills = document.getElementById('camFacePills');
+      if (!wrapPills) return;
+      wrapPills.innerHTML = '';
+      FACES.forEach(f => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cam-face-btn'
+          + (f.key === camTargetFace ? ' active' : '')
+          + (camCapturedFaces.has(f.key) ? ' captured' : '');
+        btn.textContent = f.key + (camCapturedFaces.has(f.key) ? ' ✓' : '');
+        btn.onclick = () => {
+          camTargetFace = f.key;
+          renderCamFacePills();
+        };
+        wrapPills.appendChild(btn);
+      });
+    }
+
+    function classifyRubikRGB(r, g, b) {
+      const maxC = Math.max(r, g, b);
+      const minC = Math.min(r, g, b);
+      const sat = maxC === 0 ? 0 : (maxC - minC) / maxC;
+      // Low saturation & bright -> White (U)
+      if (sat < 0.22 && maxC > 165) return 'U';
+      let bestKey = 'U';
+      let bestDist = Infinity;
+      for (const k of Object.keys(CAM_REF_RGB)) {
+        const [rr, gg, bb] = CAM_REF_RGB[k];
+        // Normalize slightly for lighting robustness
+        const n1 = Math.hypot(r, g, b) || 1;
+        const n2 = Math.hypot(rr, gg, bb) || 1;
+        const dr = (r / n1) - (rr / n2);
+        const dg = (g / n1) - (gg / n2);
+        const db = (b / n1) - (bb / n2);
+        const dist = dr * dr + dg * dg + db * db;
+        if (dist < bestDist) { bestDist = dist; bestKey = k; }
+      }
+      return bestKey;
+    }
+
+    function sampleSourceGrid(source, sw, sh) {
+      const w = 300, h = 225;
+      camWorkCanvas.width = w;
+      camWorkCanvas.height = h;
+      const ctx = camWorkCanvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(source, 0, 0, w, h);
+
+      // Match .cam-overlay-grid inset: 14%
+      const gx = w * 0.14, gy = h * 0.14;
+      const gw = w * 0.72, gh = h * 0.72;
+      const cw = gw / 3, ch = gh / 3;
+      const detected = [];
+
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const x0 = Math.floor(gx + c * cw + cw * 0.28);
+          const y0 = Math.floor(gy + r * ch + ch * 0.28);
+          const rw = Math.max(4, Math.floor(cw * 0.44));
+          const rh = Math.max(4, Math.floor(ch * 0.44));
+          const data = ctx.getImageData(x0, y0, rw, rh).data;
+          let sumR = 0, sumG = 0, sumB = 0, count = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            sumR += data[i]; sumG += data[i + 1]; sumB += data[i + 2]; count++;
+          }
+          const avgR = sumR / count, avgG = sumG / count, avgB = sumB / count;
+          const key = classifyRubikRGB(avgR, avgG, avgB);
+          detected.push(key);
+          const dot = document.getElementById('camDot' + (r * 3 + c));
+          const fObj = FACES.find(f => f.key === key) || FACES[0];
+          if (dot) dot.style.background = fObj.color;
+        }
+      }
+      return detected;
+    }
+
+    function livePreviewLoop() {
+      if (camStream && camVideo.readyState >= 2) {
+        try {
+          sampleSourceGrid(camVideo, camVideo.videoWidth, camVideo.videoHeight);
+        } catch (e) {}
+      }
+      camRafId = requestAnimationFrame(livePreviewLoop);
+    }
+
+    async function startCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        camStatus.textContent = 'Thiết bị không hỗ trợ getUserMedia — hãy dùng nút "Chọn ảnh".';
+        return;
+      }
+      try {
+        stopCamera(false);
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        camVideo.srcObject = camStream;
+        camVideo.style.display = 'block';
+        camPreviewImg.style.display = 'none';
+        camPlaceholder.style.display = 'none';
+        camLastImageSource = camVideo;
+        camStatus.textContent = `Camera đang bật — căn mặt ${camTargetFace} vào khung rồi bấm "Chụp & nhận diện mặt".`;
+        livePreviewLoop();
+      } catch (err) {
+        camStatus.textContent = 'Không mở được camera (hãy cấp quyền hoặc bấm "Chọn ảnh").';
+      }
+    }
+
+    function stopCamera(resetText = true) {
+      if (camRafId) { cancelAnimationFrame(camRafId); camRafId = null; }
+      if (camStream) {
+        camStream.getTracks().forEach(t => t.stop());
+        camStream = null;
+      }
+      camVideo.style.display = 'none';
+      if (resetText) camStatus.textContent = 'Đã tắt camera.';
+    }
+
+    function applyDetectedFace(detected) {
+      netState[camTargetFace] = detected.slice(0, 9);
+      camCapturedFaces.add(camTargetFace);
+      renderCamFacePills();
+      renderNet();
+      renderPalette();
+      validateNet();
+      applyNetTo3D(false);
+
+      const nextFace = FACES.find(f => !camCapturedFaces.has(f.key));
+      if (nextFace) {
+        camTargetFace = nextFace.key;
+        renderCamFacePills();
+      }
+      camStatus.textContent = `Đã nhận diện ${camCapturedFaces.size}/6 mặt (${detected.join(' ')}). Bạn có thể sửa tay từng ô nếu cần.`;
+    }
+
+    document.getElementById('btnStartCam').onclick = startCamera;
+    document.getElementById('btnStopCam').onclick = () => stopCamera(true);
+    document.getElementById('btnCaptureFace').onclick = () => {
+      if (camStream && camVideo.readyState >= 2) {
+        const det = sampleSourceGrid(camVideo, camVideo.videoWidth, camVideo.videoHeight);
+        applyDetectedFace(det);
+      } else if (camPreviewImg.style.display !== 'none' && camPreviewImg.complete && camPreviewImg.naturalWidth > 0) {
+        const det = sampleSourceGrid(camPreviewImg, camPreviewImg.naturalWidth, camPreviewImg.naturalHeight);
+        applyDetectedFace(det);
+      } else {
+        camStatus.textContent = 'Hãy bật camera hoặc chọn ảnh trước khi nhận diện.';
+      }
+    };
+
+    document.getElementById('camFileInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      stopCamera(false);
+      const reader = new FileReader();
+      reader.onload = () => {
+        camPreviewImg.onload = () => {
+          camPreviewImg.style.display = 'block';
+          camPlaceholder.style.display = 'none';
+          const det = sampleSourceGrid(camPreviewImg, camPreviewImg.naturalWidth, camPreviewImg.naturalHeight);
+          applyDetectedFace(det);
+        };
+        camPreviewImg.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    buildCamOverlay();
+    renderCamFacePills();
 
     renderPalette();
     renderNet();
