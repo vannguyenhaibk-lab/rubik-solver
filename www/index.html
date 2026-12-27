@@ -237,28 +237,20 @@
 <body>
   <header>
     <div class="brand"><div class="brand-dot"><span></span><span></span><span></span><span></span></div></div>
-    <div class="header-actions" role="group" aria-label="Thao tác nhanh">
-      <button class="btn btn-success btn-action" id="btnHeaderSolve">Tính lời giải</button>
-      <button class="btn btn-warn btn-action" id="btnUndo">Hoàn tác</button>
-      <button class="btn btn-action" id="btnScramble">Trộn</button>
-      <button class="btn btn-action" id="btnReset">Đặt lại</button>
+    <div class="mode-switch" id="sizeSwitch" style="flex-shrink:0;">
+      <button class="mode-btn" data-size="2">2×2</button>
+      <button class="mode-btn active" data-size="3">3×3</button>
+      <button class="mode-btn" data-size="4">4×4</button>
+      <button class="mode-btn" data-size="5">5×5</button>
+      <button class="mode-btn" data-size="6">6×6</button>
     </div>
+    <span id="sizeBadge" style="font-size:0.72rem;color:#7dd3fc;white-space:nowrap;">3×3 · Kociemba</span>
   </header>
 
   <main>
     <section class="card viewer-card" id="viewerCard">
-      <div class="size-bar">
-        <span>Kích thước:</span>
-        <div class="mode-switch" id="sizeSwitch">
-          <button class="mode-btn" data-size="2">2×2</button>
-          <button class="mode-btn active" data-size="3">3×3</button>
-          <button class="mode-btn" data-size="4">4×4</button>
-          <button class="mode-btn" data-size="5">5×5</button>
-          <button class="mode-btn" data-size="6">6×6</button>
-        </div>
-        <span id="sizeBadge" style="font-size:0.72rem;color:#7dd3fc;">3×3 · Kociemba</span>
-      </div>
-      <div class="size-bar" id="layerBar" style="background:#08101e;justify-content:flex-start;gap:6px;">
+
+      <div class="size-bar" id="layerBar" style="background:#08101e;justify-content:flex-start;gap:6px;display:none;">
         <span>Tầng xoay:</span>
         <div class="mode-switch" id="layerSwitch">
           <button class="mode-btn active" data-depth="1">Lớp 1 (ngoài)</button>
@@ -279,7 +271,7 @@
         </div>
       </div>
       <div class="canvas-wrap paint-mode" id="canvasWrap"></div>
-      <div class="paint-bar"><div class="color-palette" id="colorPalette"></div></div>
+      <div class="paint-bar" id="paintBar"><div class="color-palette" id="colorPalette"></div></div>
       <div class="hint-line" id="colorHint"></div>
       <div class="controls-panel" id="controlsPanel">
         <div class="move-grid" id="moveGrid"></div>
@@ -289,6 +281,15 @@
         </div>
       </div>
     </section>
+
+    <div class="card" style="padding:8px 10px;background:var(--panel-2);">
+      <div class="header-actions" role="group" aria-label="Thao tác nhanh" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;">
+        <button class="btn btn-success btn-action" id="btnHeaderSolve">Tính lời giải</button>
+        <button class="btn btn-warn btn-action" id="btnUndo">Hoàn tác</button>
+        <button class="btn btn-action" id="btnScramble">Trộn</button>
+        <button class="btn btn-action" id="btnReset">Đặt lại</button>
+      </div>
+    </div>
 
     <section class="card">
       <div class="tabs">
@@ -788,6 +789,49 @@
       if (m.endsWith("'")) return m.slice(0, -1);
       return m + "'";
     }
+    function simplifyMoveSequence(moves) {
+      const parsed = [];
+      const parseTok = (tok) => {
+        const m = tok.match(/^([2-6]?[RLUDFBMESrludfbmeswxyz])(['2]?)$/);
+        if (!m) return null;
+        const base = m[1];
+        const mod = m[2];
+        const q = mod === '2' ? 2 : (mod === "'" ? 3 : 1);
+        return { base, q };
+      };
+      const fmtTok = (base, q) => {
+        const r = ((q % 4) + 4) % 4;
+        if (r === 0) return null;
+        if (r === 1) return base;
+        if (r === 2) return base + '2';
+        return base + "'";
+      };
+      for (const tok of moves) {
+        const p = parseTok(tok);
+        if (!p) {
+          parsed.push({ raw: tok });
+          continue;
+        }
+        const prev = parsed[parsed.length - 1];
+        if (prev && prev.base === p.base) {
+          const sum = (prev.q + p.q) % 4;
+          if (sum === 0) parsed.pop();
+          else prev.q = sum;
+        } else {
+          parsed.push({ base: p.base, q: p.q });
+        }
+      }
+      const out = [];
+      for (const item of parsed) {
+        if (item.raw) out.push(item.raw);
+        else {
+          const t = fmtTok(item.base, item.q);
+          if (t) out.push(t);
+        }
+      }
+      return out;
+    }
+
     function invertSeq(moves) {
       return moves.slice().reverse().map(invertMove);
     }
@@ -1120,9 +1164,21 @@
           setSolverNote(`Rubik ${CUBE_SIZE}×${CUBE_SIZE}: hãy bấm "Trộn" hoặc xoay tầng trước, rồi bấm "Tính lời giải" để xem chuỗi hoàn nguyên từng bước.`, 'ok');
           return;
         }
-        const invAll = moveHistory.slice().reverse().map(invertMove);
-        rebuildSolutionPlan(invAll, `Lời giải hoàn nguyên ${CUBE_SIZE}×${CUBE_SIZE} · ${invAll.length} bước`);
-        setSolverNote(`Đã tạo chuỗi giải ngược (${invAll.length} bước) cho Rubik ${CUBE_SIZE}×${CUBE_SIZE}.`, 'ok');
+        const rawInv = moveHistory.slice().reverse().map(invertMove);
+        const compactInv = simplifyMoveSequence(rawInv);
+        if (!compactInv.length) {
+          rebuildSolutionPlan([], `Khối ${CUBE_SIZE}×${CUBE_SIZE} đã về trạng thái ban đầu`);
+          setSolverNote(`Chuỗi xoay của Rubik ${CUBE_SIZE}×${CUBE_SIZE} đã tự triệt tiêu hoàn toàn.`, 'ok');
+          return;
+        }
+        rebuildSolutionPlan(compactInv, `Hoàn nguyên rút gọn ${CUBE_SIZE}×${CUBE_SIZE} · ${compactInv.length} bước`);
+        const saved = rawInv.length - compactInv.length;
+        setSolverNote(
+          saved > 0
+            ? `Đã tạo chuỗi hoàn nguyên rút gọn cho Rubik ${CUBE_SIZE}×${CUBE_SIZE}: ${compactInv.length} bước (đã rút gọn ${saved} bước thừa).`
+            : `Đã tạo chuỗi hoàn nguyên cho Rubik ${CUBE_SIZE}×${CUBE_SIZE}: ${compactInv.length} bước.`,
+          'ok'
+        );
         return;
       }
 
@@ -1207,6 +1263,10 @@
       document.getElementById('modeOrbit').className = 'mode-btn' + (mode === 'orbit' ? ' active' : '');
       document.getElementById('modeDirect').className = 'mode-btn' + (mode === 'direct' ? ' active' : '');
       wrap.classList.toggle('paint-mode', mode === 'paint');
+      const pb = document.getElementById('paintBar');
+      if (pb) pb.style.display = mode === 'paint' ? 'flex' : 'none';
+      const lb = document.getElementById('layerBar');
+      if (lb) lb.style.display = mode === 'direct' ? 'flex' : 'none';
       if (mode === 'paint') statusEl.textContent = 'Chạm vào ô trên khối 3D để tô màu • Kéo nền để xoay nhìn';
       else if (mode === 'orbit') statusEl.textContent = 'Kéo bất kỳ đâu để xoay góc nhìn 3D';
       else statusEl.textContent = 'Kéo trên mặt/tầng khối để xoay';
