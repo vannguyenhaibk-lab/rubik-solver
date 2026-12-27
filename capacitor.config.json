@@ -1,0 +1,8 @@
+{
+  "appId": "com.vannguyenhaibk.rubiksolver",
+  "appName": "Rubik 3x3 Solver",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
