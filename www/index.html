@@ -389,7 +389,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
     // =====================================================================
-    // 1. CẤU HÌNH NƯỚC ĐI & TẦNG GIỮA (M, E, S XOAY THẬT TRÊN 3D)
+    // 1. CẤU HÌNH NƯỚC ĐI CHUẨN WCA / KHỐI THẬT (2×2–6×6)
     // =====================================================================
     let CUBE_SIZE = 3; // 2, 3, 4, 5, 6
 
@@ -400,8 +400,9 @@
     };
 
     const BASE_MOVES  = ['R',"R'",'R2','L',"L'",'L2','U',"U'",'U2','D',"D'",'D2','F',"F'",'F2','B',"B'",'B2'];
+    const WIDE_MOVES  = ['Rw',"Rw'",'Rw2','Lw',"Lw'",'Lw2','Uw',"Uw'",'Uw2','Dw',"Dw'",'Dw2','Fw',"Fw'",'Fw2','Bw',"Bw'",'Bw2'];
     const SLICE_MOVES = ['M',"M'",'M2','E',"E'",'E2','S',"S'",'S2'];
-    const MOVES       = [...BASE_MOVES, ...SLICE_MOVES];
+    const MOVES       = [...BASE_MOVES, ...SLICE_MOVES, ...WIDE_MOVES];
 
     function expandToken(tok) {
       return SLICE_EXPAND[tok] ? SLICE_EXPAND[tok].slice() : [tok];
@@ -426,17 +427,34 @@
       'B':  ['Xoay mặt Sau sang Trái 90°', 'Cùng chiều KĐH khi nhìn vào mặt Sau (B)'],
       "B'": ['Xoay mặt Sau sang Phải 90°', 'Ngược chiều KĐH khi nhìn vào mặt Sau (B)'],
       'B2': ['Xoay mặt Sau 180°', 'Quay nửa vòng mặt Sau (B)'],
-      'M':  ['Xoay tầng giữa M (trục X, lớp 0)', 'Xoay trực tiếp lát giữa dọc'],
-      "M'": ['Xoay tầng giữa M\' (trục X, lớp 0)', 'Xoay ngược lát giữa dọc'],
-      'M2': ['Xoay tầng giữa M2 (trục X, lớp 0)', 'Quay nửa vòng lát giữa dọc'],
-      'E':  ['Xoay tầng giữa E (trục Y, lớp 0)', 'Xoay trực tiếp lát giữa ngang'],
-      "E'": ['Xoay tầng giữa E\' (trục Y, lớp 0)', 'Xoay ngược lát giữa ngang'],
-      'E2': ['Xoay tầng giữa E2 (trục Y, lớp 0)', 'Quay nửa vòng lát giữa ngang'],
-      'S':  ['Xoay tầng giữa S (trục Z, lớp 0)', 'Xoay trực tiếp lát giữa sâu'],
-      "S'": ['Xoay tầng giữa S\' (trục Z, lớp 0)', 'Xoay ngược lát giữa sâu'],
-      'S2': ['Xoay tầng giữa S2 (trục Z, lớp 0)', 'Quay nửa vòng lát giữa sâu']
+      'M':  ['Xoay tầng giữa M (cùng chiều L)', 'Xoay 1 lớp giữa dọc theo trục X'],
+      "M'": ['Xoay tầng giữa M\' (ngược chiều L)', 'Xoay ngược 1 lớp giữa dọc theo trục X'],
+      'M2': ['Xoay tầng giữa M2 180°', 'Quay nửa vòng lớp giữa dọc'],
+      'E':  ['Xoay tầng giữa E (cùng chiều D)', 'Xoay 1 lớp giữa ngang theo trục Y'],
+      "E'": ['Xoay tầng giữa E\' (ngược chiều D)', 'Xoay ngược 1 lớp giữa ngang theo trục Y'],
+      'E2': ['Xoay tầng giữa E2 180°', 'Quay nửa vòng lớp giữa ngang'],
+      'S':  ['Xoay tầng giữa S (cùng chiều F)', 'Xoay 1 lớp giữa sâu theo trục Z'],
+      "S'": ['Xoay tầng giữa S\' (ngược chiều F)', 'Xoay ngược 1 lớp giữa sâu theo trục Z'],
+      'S2': ['Xoay tầng giữa S2 180°', 'Quay nửa vòng lớp giữa sâu'],
+      'Rw': ['Xoay 2 lớp Phải (R + M\')', 'Xoay khối 2 tầng bên phải'],
+      "Rw'":['Xoay ngược 2 lớp Phải', 'Xoay ngược khối 2 tầng bên phải'],
+      'Rw2': ['Xoay 2 lớp Phải 180°', 'Quay nửa vòng 2 tầng bên phải'],
+      'Lw': ['Xoay 2 lớp Trái (L + M)', 'Xoay khối 2 tầng bên trái'],
+      "Lw'":['Xoay ngược 2 lớp Trái', 'Xoay ngược khối 2 tầng bên trái'],
+      'Lw2': ['Xoay 2 lớp Trái 180°', 'Quay nửa vòng 2 tầng bên trái'],
+      'Uw': ['Xoay 2 lớp Trên (U + E\')', 'Xoay khối 2 tầng trên'],
+      "Uw'":['Xoay ngược 2 lớp Trên', 'Xoay ngược khối 2 tầng trên'],
+      'Uw2': ['Xoay 2 lớp Trên 180°', 'Quay nửa vòng 2 tầng trên'],
+      'Dw': ['Xoay 2 lớp Dưới (D + E)', 'Xoay khối 2 tầng dưới'],
+      "Dw'":['Xoay ngược 2 lớp Dưới', 'Xoay ngược khối 2 tầng dưới'],
+      'Dw2': ['Xoay 2 lớp Dưới 180°', 'Quay nửa vòng 2 tầng dưới'],
+      'Fw': ['Xoay 2 lớp Trước (F + S)', 'Xoay khối 2 tầng trước'],
+      "Fw'":['Xoay ngược 2 lớp Trước', 'Xoay ngược khối 2 tầng trước'],
+      'Fw2': ['Xoay 2 lớp Trước 180°', 'Quay nửa vòng 2 tầng trước'],
+      'Bw': ['Xoay 2 lớp Sau (B + S\')', 'Xoay khối 2 tầng sau'],
+      "Bw'":['Xoay ngược 2 lớp Sau', 'Xoay ngược khối 2 tầng sau'],
+      'Bw2': ['Xoay 2 lớp Sau 180°', 'Quay nửa vòng 2 tầng sau']
     };
-
     const FACES = [
       { key: 'U', name: 'Trên (U)', short: 'Trắng', color: '#f8fafc', hex: 0xf8fafc },
       { key: 'R', name: 'Phải (R)', short: 'Đỏ', color: '#ef4444', hex: 0xef4444 },
@@ -619,14 +637,22 @@
     function refreshNetUI() { renderPalette(); validateNet(); }
 
     const moveGrid = document.getElementById('moveGrid');
-    MOVES.forEach(m => {
-      const btn = document.createElement('button');
-      btn.className = 'move-btn' + (SLICE_EXPAND[m] ? ' slice-btn' : '');
-      btn.textContent = m;
-      if (SLICE_EXPAND[m]) btn.title = 'Tầng giữa (xoay thật trên 3D; quy đổi ' + SLICE_EXPAND[m].join(' ') + ' khi giải Kociemba)';
-      btn.onclick = () => queueSequence(m, true);
-      moveGrid.appendChild(btn);
-    });
+    function renderMoveGrid() {
+      moveGrid.innerHTML = '';
+      const list = CUBE_SIZE >= 4 ? [...BASE_MOVES, ...SLICE_MOVES, ...WIDE_MOVES] : [...BASE_MOVES, ...SLICE_MOVES];
+      list.forEach(m => {
+        const btn = document.createElement('button');
+        const isSlice = !!SLICE_EXPAND[m];
+        const isWide = m.includes('w');
+        btn.className = 'move-btn' + (isSlice ? ' slice-btn' : '');
+        btn.textContent = m;
+        if (isSlice) btn.title = 'Tầng giữa (xoay thật trên 3D)';
+        else if (isWide) btn.title = 'Xoay 2 lớp (wide move)';
+        btn.onclick = () => queueSequence(m, true);
+        moveGrid.appendChild(btn);
+      });
+    }
+    renderMoveGrid();
 
     // =====================================================================
     // 3. Full Cases
@@ -726,6 +752,7 @@
     let moveHistory = [];
     let solvePlan = [];
     let solveIndex = 0;
+    let preSolveSnapshot = null; // Lưu bản sao trạng thái 3D trước khi chạy lời giải
     let autoPlayTimer = null;
     let currentCands = [];
     let activeCandKey = null;
@@ -844,16 +871,36 @@
       return list;
     }
 
+    function finalizeSolvedVisuals() {
+      moveHistory = [];
+      updateHistoryUI();
+      if (CUBE_SIZE === 3) {
+        netState = solvedNet();
+        renderCubeFromNet();
+        refreshNetUI();
+      } else {
+        buildCube(CUBE_SIZE);
+        refreshNetUI();
+      }
+      statusEl.textContent = `Đã hoàn tất lời giải — khối ${CUBE_SIZE}×${CUBE_SIZE} đồng màu`;
+    }
+
+    function onSolveStepFinished() {
+      if (solvePlan.length && solveIndex >= solvePlan.length && !queue.length && !isAnimating) {
+        finalizeSolvedVisuals();
+      }
+    }
+
     document.getElementById('btnPrevStep').onclick = () => {
       stopAutoPlay();
-      if (isAnimating || solveIndex <= 0) return;
+      if (isAnimating || queue.length || solveIndex <= 0) return;
       solveIndex--;
       const m = solvePlan[solveIndex];
       renderSolutionPlan();
       queueSequence(invertMove(m), false, true);
     };
     document.getElementById('btnNextStep').onclick = () => {
-      if (isAnimating || solveIndex >= solvePlan.length) return;
+      if (isAnimating || queue.length || solveIndex >= solvePlan.length) return;
       const m = solvePlan[solveIndex];
       solveIndex++;
       renderSolutionPlan();
@@ -864,8 +911,12 @@
       if (solveIndex >= solvePlan.length) return;
       document.getElementById('btnAutoPlay').textContent = 'Tạm dừng';
       const stepFn = () => {
-        if (solveIndex >= solvePlan.length) { stopAutoPlay(); return; }
-        if (!isAnimating) {
+        if (solveIndex >= solvePlan.length) {
+          stopAutoPlay();
+          onSolveStepFinished();
+          return;
+        }
+        if (!isAnimating && !queue.length) {
           const m = solvePlan[solveIndex];
           solveIndex++;
           renderSolutionPlan();
@@ -873,7 +924,7 @@
         }
       };
       stepFn();
-      autoPlayTimer = setInterval(stepFn, 420);
+      autoPlayTimer = setInterval(stepFn, 460);
     };
 
     document.getElementById('btnClearLog').onclick = () => { moveHistory = []; updateHistoryUI(); };
@@ -1038,6 +1089,12 @@
         const r = await solveString(netToKociembaString(targetNet));
         const cands = buildCandidates(targetNet, r);
         if (!cands.length) throw new Error('màu các ô không tạo thành khối hợp lệ, hãy kiểm tra lại');
+        // Nếu có M/E/S trong lịch sử, đồng bộ netState về targetNet để từng bước giải đưa đúng về solvedNet()
+        if (hasSliceInHistory && !sameNet(netState, targetNet)) {
+          netState = cloneNet(targetNet);
+          renderCubeFromNet();
+          refreshNetUI();
+        }
         currentCands = cands;
         const fewest = cands.reduce((a, b) => (b.st.n < a.st.n ? b : a));
         const easiest = cands.reduce((a, b) => (b.st.ease < a.st.ease ? b : a));
@@ -1130,6 +1187,7 @@
         updateHistoryUI();
         clearCandidates();
         rebuildSolutionPlan([], `Đã chuyển sang Rubik ${CUBE_SIZE}×${CUBE_SIZE}`);
+        renderMoveGrid();
         buildCube(CUBE_SIZE);
         refreshNetUI();
         statusEl.textContent = `Chế độ Rubik ${CUBE_SIZE}×${CUBE_SIZE}`;
@@ -1245,12 +1303,16 @@
           mesh.quaternion.identity();
           const p = [Math.round(mesh.position.x), Math.round(mesh.position.y), Math.round(mesh.position.z)];
           mesh.position.set(p[0], p[1], p[2]);
+          const colors = Array(6).fill(null);
           NORMALS.forEach((n, m) => {
             const onSurface = p[0] * n[0] + p[1] * n[1] + p[2] * n[2] === 1;
             if (!onSurface) { mesh.material[m].color.setHex(0x111827); return; }
             const [fk, idx] = locate(p, n);
-            mesh.material[m].color.setHex(FACE_COLOR[netState[fk][idx]].hex);
+            const ck = netState[fk][idx];
+            colors[m] = ck;
+            mesh.material[m].color.setHex(FACE_COLOR[ck].hex);
           });
+          mesh.userData.stickerColors = colors;
         });
         return;
       }
@@ -1264,9 +1326,12 @@
           Math.abs(py - half) < eps, Math.abs(py + half) < eps,
           Math.abs(pz - half) < eps, Math.abs(pz + half) < eps
         ];
+        const colors = Array(6).fill(null);
         for (let m = 0; m < 6; m++) {
-          mesh.material[m].color.setHex(onFace[m] ? FACE_COLOR[keys[m]].hex : 0x111827);
+          if (onFace[m]) { colors[m] = keys[m]; mesh.material[m].color.setHex(FACE_COLOR[keys[m]].hex); }
+          else mesh.material[m].color.setHex(0x111827);
         }
+        mesh.userData.stickerColors = colors;
       });
     }
 
@@ -1346,6 +1411,46 @@
       }
     }
 
+    function getMoveSpec(token) {
+      if (typeof token !== 'string' || !token) return null;
+      const wide = token.length >= 2 && token[1] === 'w';
+      const face = token[0];
+      const mod = wide ? token.slice(2) : token.slice(1);
+      let axis = 'x', sign = 1, isSlice = false, angleSign = -1;
+      switch (face) {
+        case 'R': axis = 'x'; sign =  1; angleSign = -1; break;
+        case 'L': axis = 'x'; sign = -1; angleSign =  1; break;
+        case 'M': axis = 'x'; sign =  0; isSlice = true; angleSign =  1; break;
+        case 'U': axis = 'y'; sign =  1; angleSign = -1; break;
+        case 'D': axis = 'y'; sign = -1; angleSign =  1; break;
+        case 'E': axis = 'y'; sign =  0; isSlice = true; angleSign =  1; break;
+        case 'F': axis = 'z'; sign =  1; angleSign = -1; break;
+        case 'B': axis = 'z'; sign = -1; angleSign =  1; break;
+        case 'S': axis = 'z'; sign =  0; isSlice = true; angleSign = -1; break;
+        default: return null;
+      }
+      let turns = 1;
+      if (mod === "'") angleSign *= -1;
+      else if (mod === '2') turns = 2;
+      else if (mod !== '') return null;
+      return { axis, sign, isSlice, wide, layer: sign, angle: angleSign * (Math.PI / 2) * turns };
+    }
+
+    function matchesLayer(coord, spec, half) {
+      const eps = 0.25;
+      if (spec.isSlice) {
+        if (CUBE_SIZE % 2 === 0) return false;
+        return Math.abs(coord) < eps;
+      }
+      const outer = spec.sign * half;
+      if (Math.abs(coord - outer) < eps) return true;
+      if (spec.wide && CUBE_SIZE >= 3) {
+        const inner = spec.sign * (half - 1);
+        return Math.abs(coord - inner) < eps;
+      }
+      return false;
+    }
+
     function inferMoveFromDrag(cubie, dx, dy) {
       const half = (CUBE_SIZE - 1) / 2;
       const pos = cubie.position.clone();
@@ -1363,7 +1468,7 @@
       let bestMove = null, bestScore = 0.25;
       for (const m of candidateMoves) {
         const spec = getMoveSpec(m);
-        if (!spec || Math.abs(pos[spec.axis] - spec.layer * half) > 0.2) continue;
+        if (!spec || !matchesLayer(pos[spec.axis], spec, half)) continue;
         const axisVec = new THREE.Vector3(spec.axis === 'x' ? 1 : 0, spec.axis === 'y' ? 1 : 0, spec.axis === 'z' ? 1 : 0);
         const q = new THREE.Quaternion().setFromAxisAngle(axisVec, spec.angle * 0.35);
         const p1Screen = pos.clone().applyQuaternion(q).applyQuaternion(cubeGroup.quaternion).project(camera);
@@ -1375,27 +1480,39 @@
       return bestMove;
     }
 
-    function getMoveSpec(token) {
-      if (typeof token !== 'string' || !token) return null;
-      const face = token[0], mod = token.slice(1);
-      let axis = 'x', layer = 1, dir = -1;
-      switch (face) {
-        case 'R': axis = 'x'; layer =  1; dir = -1; break;
-        case 'L': axis = 'x'; layer = -1; dir =  1; break;
-        case 'M': axis = 'x'; layer =  0; dir =  1; break;
-        case 'U': axis = 'y'; layer =  1; dir = -1; break;
-        case 'D': axis = 'y'; layer = -1; dir =  1; break;
-        case 'E': axis = 'y'; layer =  0; dir =  1; break;
-        case 'F': axis = 'z'; layer =  1; dir = -1; break;
-        case 'B': axis = 'z'; layer = -1; dir =  1; break;
-        case 'S': axis = 'z'; layer =  0; dir = -1; break;
-        default: return null;
-      }
-      let turns = 1;
-      if (mod === "'") dir *= -1;
-      else if (mod === '2') turns = 2;
-      else if (mod !== '') return null;
-      return { axis, layer, angle: dir * (Math.PI / 2) * turns };
+    // Đồng bộ lưới 3×3 từ vị trí + quaternion thật của các cubie sau khi xoay
+    function syncNetFromCubies() {
+      if (CUBE_SIZE !== 3 || !cubies.length) return;
+      const next = {};
+      FACES.forEach(f => { next[f.key] = Array(9).fill(f.key); });
+      const worldN = new THREE.Vector3();
+      const keyForNormal = (v) => {
+        if (v.x > 0.7) return 'R';
+        if (v.x < -0.7) return 'L';
+        if (v.y > 0.7) return 'U';
+        if (v.y < -0.7) return 'D';
+        if (v.z > 0.7) return 'F';
+        return 'B';
+      };
+      cubies.forEach(mesh => {
+        const p = [Math.round(mesh.position.x), Math.round(mesh.position.y), Math.round(mesh.position.z)];
+        NORMALS.forEach((n, m) => {
+          const onSurface = p[0] * n[0] + p[1] * n[1] + p[2] * n[2] === 1;
+          if (!onSurface) return;
+          const stickerColorKey = mesh.userData.stickerColors && mesh.userData.stickerColors[m];
+          if (!stickerColorKey) return;
+          worldN.set(n[0], n[1], n[2]).applyQuaternion(mesh.quaternion);
+          const fk = keyForNormal(worldN);
+          const wp = [
+            Math.round(p[0]), Math.round(p[1]), Math.round(p[2])
+          ];
+          const v = new THREE.Vector3(n[0], n[1], n[2]).applyQuaternion(mesh.quaternion);
+          const wn = [Math.round(v.x), Math.round(v.y), Math.round(v.z)];
+          const [slotFace, slotIdx] = locate(wp, wn);
+          if (slotFace === fk) next[fk][slotIdx] = stickerColorKey;
+        });
+      });
+      FACES.forEach(f => { netState[f.key] = next[f.key]; });
     }
 
     function processQueue() {
@@ -1403,19 +1520,23 @@
       const item = queue.shift();
       const spec = getMoveSpec(item.token);
       if (!spec) { processQueue(); return; }
-      if (spec.layer === 0 && CUBE_SIZE % 2 === 0) {
+      if (spec.isSlice && CUBE_SIZE % 2 === 0) {
         statusEl.textContent = `Khối ${CUBE_SIZE}×${CUBE_SIZE} chẵn không có tầng giữa ${item.token}`;
+        processQueue();
+        return;
+      }
+      if (spec.wide && CUBE_SIZE < 3) {
+        statusEl.textContent = `Khối ${CUBE_SIZE}×${CUBE_SIZE} không hỗ trợ ${item.token}`;
         processQueue();
         return;
       }
       isAnimating = true;
       statusEl.textContent = 'Đang xoay: ' + item.token;
       const half = (CUBE_SIZE - 1) / 2;
-      const targetLayer = spec.layer * half;
 
       const pivot = new THREE.Group();
       cubeGroup.add(pivot);
-      const selected = cubies.filter(c => Math.abs(c.position[spec.axis] - targetLayer) < 0.2);
+      const selected = cubies.filter(c => matchesLayer(c.position[spec.axis], spec, half));
       selected.forEach(c => pivot.attach(c));
       const duration = Math.abs(spec.angle) > 2 ? 220 : 155;
       const start = performance.now();
@@ -1427,16 +1548,28 @@
         pivot.updateMatrixWorld(true);
         selected.forEach(c => {
           cubeGroup.attach(c);
-          c.position.set(Math.round(c.position.x * 2) / 2, Math.round(c.position.y * 2) / 2, Math.round(c.position.z * 2) / 2);
+          c.position.set(
+            Math.round(c.position.x * 2) / 2,
+            Math.round(c.position.y * 2) / 2,
+            Math.round(c.position.z * 2) / 2
+          );
+          // Snap quaternion về bội số 90° để không tích lũy sai số nổi
+          const m = new THREE.Matrix4().makeRotationFromQuaternion(c.quaternion);
+          const e = m.elements;
+          for (let i = 0; i < 16; i++) {
+            if (i % 4 === 3) continue;
+            e[i] = Math.round(e[i]);
+          }
+          c.quaternion.setFromRotationMatrix(m);
         });
         cubeGroup.remove(pivot);
-        if (CUBE_SIZE === 3 && spec.layer !== 0) {
-          applyTo(netState, spec);
-          renderCubeFromNet();
+        if (CUBE_SIZE === 3) {
+          syncNetFromCubies();
           refreshNetUI();
         }
         isAnimating = false;
         statusEl.textContent = queue.length ? 'Đang chạy chuỗi...' : 'Sẵn sàng';
+        if (!queue.length) onSolveStepFinished();
         processQueue();
       }
       requestAnimationFrame(step);
