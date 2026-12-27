@@ -509,7 +509,7 @@
             <button class="btn btn-sm" id="btnFillSolved">Đặt 6 mặt chuẩn</button>
           </div>
           <div id="netValidation" class="validation-msg ok" style="margin-top:8px;">
-            Đủ 54/54 ô màu chuẩn. Bạn có thể chọn màu ở thanh dưới khối 3D rồi chạm trực tiếp để tô.
+            Đủ 54/54 ô màu chuẩn. Bạn có thể tô mọi ô (kể cả ô giữa) trên khối 3D hoặc lưới 54 ô.
           </div>
         </div>
 
@@ -742,7 +742,6 @@
           const cObj = FACES.find(x => x.key === netState[f.key][i]) || FACES[0];
           st.style.background = cObj.color;
           st.onclick = () => {
-            if (i === 4) { statusEl.textContent = 'Tâm mặt cố định để định hướng 6 màu.'; return; }
             netState[f.key][i] = selectedColorKey;
             renderNet();
             renderPalette();
@@ -1024,6 +1023,8 @@
       wrap.addEventListener('pointerdown', onPointerDown);
       window.addEventListener('pointermove', onPointerMove);
       window.addEventListener('pointerup', onPointerUp);
+      window.addEventListener('pointercancel', () => { dragState = null; });
+      window.addEventListener('blur', () => { dragState = null; });
 
       const ro = new ResizeObserver(() => {
         const nw = wrap.clientWidth, nh = wrap.clientHeight;
@@ -1092,8 +1093,6 @@
       else if (matIdx === 5 && z === -1) { faceKey = 'B'; idx = (1 - y) * 3 + (1 - x); }
 
       if (!faceKey || idx < 0) return;
-      if (idx === 4) { statusEl.textContent = 'Tâm mặt cố định để định hướng 6 màu.'; return; }
-
       const fObj = FACES.find(f => f.key === selectedColorKey);
       if (!fObj) return;
       netState[faceKey][idx] = selectedColorKey;
@@ -1153,10 +1152,15 @@
     }
 
     function onPointerUp() {
-      if (dragState && dragState.type === 'paint-or-orbit' && !dragState.moved) {
-        paintHitSticker(dragState.hit);
-      }
+      const cur = dragState;
       dragState = null;
+      if (cur && cur.type === 'paint-or-orbit' && !cur.moved && cur.hit) {
+        try {
+          paintHitSticker(cur.hit);
+        } catch (err) {
+          statusEl.textContent = 'Lỗi tô màu ô, thử lại.';
+        }
+      }
     }
 
     function inferMoveFromDrag(cubie, dx, dy) {
@@ -1303,6 +1307,9 @@
     }
 
     function solveFrom54AndGuide() {
+      dragState = null;
+      isAnimating = false;
+      stopAutoPlay();
       const msgBox = document.getElementById('computedSolverMsg');
       activateTab('solver');
       if (!validateNet()) {
@@ -1317,27 +1324,41 @@
         rebuildSolutionPlan([], 'Khối đã ở trạng thái hoàn chỉnh');
         return;
       }
+      if (moveHistory.length > 0) {
+        rebuildSolutionPlan();
+        msgBox.style.display = 'block';
+        msgBox.className = 'validation-msg ok';
+        msgBox.textContent = 'Đã tạo hướng dẫn giải ngược từ lịch sử xoay (' + solvePlan.length + ' bước).';
+        return;
+      }
       if (window.Cube && typeof window.Cube.fromString === 'function') {
-        try {
-          if (typeof window.Cube.initSolver === 'function' && !window.__cubeSolverReady) {
-            window.Cube.initSolver();
-            window.__cubeSolverReady = true;
-          }
-          const sol = window.Cube.fromString(s54).solve();
-          if (typeof sol === 'string' && sol.trim()) {
-            const moves = sol.trim().split(/\s+/);
-            applyNetTo3D(true);
-            rebuildSolutionPlan(moves, `Lời giải Kociemba (${moves.length} bước)`);
-            msgBox.style.display = 'block';
-            msgBox.className = 'validation-msg ok';
-            msgBox.textContent = 'Đã tính xong lời giải từ 54 ô màu. Bấm "Bước tiếp ▶" hoặc "Phát tự động" để xem hướng dẫn.';
-            return;
-          }
-        } catch (e) { /* fallthrough */ }
+        msgBox.style.display = 'block';
+        msgBox.className = 'validation-msg ok';
+        msgBox.textContent = 'Đang tính lời giải Kociemba...';
+        setTimeout(() => {
+          try {
+            if (typeof window.Cube.initSolver === 'function' && !window.__cubeSolverReady) {
+              window.Cube.initSolver();
+              window.__cubeSolverReady = true;
+            }
+            const sol = window.Cube.fromString(s54).solve();
+            if (typeof sol === 'string' && sol.trim()) {
+              const moves = sol.trim().split(/\s+/);
+              applyNetTo3D(true);
+              rebuildSolutionPlan(moves, `Lời giải Kociemba (${moves.length} bước)`);
+              msgBox.className = 'validation-msg ok';
+              msgBox.textContent = 'Đã tính xong lời giải từ 54 ô màu. Bấm "Bước tiếp ▶" hoặc "Phát tự động" để xem hướng dẫn.';
+              return;
+            }
+          } catch (e) { /* fallthrough */ }
+          msgBox.className = 'validation-msg err';
+          msgBox.textContent = 'Trạng thái màu tự tô chưa khớp cấu trúc Rubik hợp lệ hoặc thiếu CubeJS. Bạn vẫn có thể dán chuỗi giải ở tab Nhập màu.';
+        }, 20);
+        return;
       }
       msgBox.style.display = 'block';
       msgBox.className = 'validation-msg err';
-      msgBox.textContent = 'Không thể giải từ trạng thái này (có thể thiếu kết nối tải CubeJS hoặc cấu hình màu lắp ngược vật lý). Nếu bạn đang trộn trực tiếp trong app, hãy dùng lịch sử xoay.';
+      msgBox.textContent = 'Không thể giải từ trạng thái này (thiếu CubeJS). Bạn có thể dán chuỗi giải ở tab Nhập màu.';
     }
 
     document.getElementById('btnSolveFrom54').onclick = solveFrom54AndGuide;
