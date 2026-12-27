@@ -293,9 +293,9 @@
         <div class="guide-box">
           <h4>Tô màu &amp; Xoay tầng giữa (M, E, S)</h4>
           <ul>
-            <li><strong>Tô màu 3×3:</strong> Chọn màu ở thanh phía trên khối, rồi chạm vào ô cần tô. Ô tâm cố định (không tô được).</li>
-            <li><strong>Xoay tầng giữa M, E, S:</strong> Được quy đổi tự động sang cặp nước mặt tương đương (<code>M → R L'</code>, <code>E → U D'</code>, <code>S → F' B</code>), giữ nguyên tâm cố định để <strong>bộ giải Kociemba luôn chính xác 100%</strong>.</li>
-            <li><strong>Đa kích thước 2×2 / 4×4 / 5×5 / 6×6:</strong> Chọn ở thanh kích thước phía trên. <strong>3×3</strong> giải trực tiếp từ màu tô (Kociemba); <strong>2×2, 4×4, 5×5, 6×6</strong> hỗ trợ mô phỏng 3D, trộn, xoay và <strong>giải hoàn nguyên từ lịch sử</strong> kèm công thức Parity ở tab <em>Full Cases</em>.</li>
+            <li><strong>Xoay tầng giữa M, E, S thật trên 3D:</strong> Lát giữa (<code>layer = 0</code>) xoay trực tiếp trên khối 3D và kéo trực tiếp được ở chế độ <em>Xoay tầng</em>.</li>
+            <li><strong>Tự động chuẩn hóa khi tính lời giải Kociemba (3×3):</strong> Khi bấm <em>Tính lời giải</em>, các nước <code>M/E/S</code> sẽ được quy đổi tương đương về nước mặt (<code>M → R L'</code>, <code>E → U D'</code>, <code>S → F' B</code>) để bộ giải luôn chính xác.</li>
+            <li><strong>Đa kích thước 2×2 / 4×4 / 5×5 / 6×6:</strong> Mô phỏng 3D, trộn, xoay tầng (kể cả lát giữa ở 3×3/5×5) và giải hoàn nguyên từng bước từ lịch sử xoay.</li>
           </ul>
         </div>
 
@@ -363,7 +363,7 @@
           <h4>Quy trình giải Rubik 2×2, 4×4, 5×5, 6×6</h4>
           <ul>
             <li><strong>2×2:</strong> Giải như 8 góc của 3×3 (Ortega hoặc CLL).</li>
-            <li><strong>4×4 &amp; 6×6 (Reduction):</strong> Ghép tâm → ghép cạnh → giải như 3×3 → xử lý <strong>OLL Parity</strong> (lật 1 cạnh đôi) và <strong>PLL Parity</strong> (đổi 2 cạnh đối).</li>
+            <li><strong>4×4 &amp; 6×6 (Reduction):</strong> Ghép tâm → ghép cạnh → giải như 3×3 → xử lý <strong>OLL Parity</strong> và <strong>PLL Parity</strong>.</li>
             <li><strong>5×5 (Reduction):</strong> Ghép tâm → ghép cạnh 3 viên → giải như 3×3 → xử lý Edge Parity nếu cần.</li>
           </ul>
         </div>
@@ -375,11 +375,11 @@
           <tbody id="notationTableBody"></tbody>
         </table>
         <div class="guide-box">
-          <h4>Quy đổi tầng giữa (M, E, S)</h4>
+          <h4>Tầng giữa (M, E, S)</h4>
           <ul>
-            <li><strong>M</strong> = <code>R L'</code> • <strong>M'</strong> = <code>R' L</code> • <strong>M2</strong> = <code>R2 L2</code></li>
-            <li><strong>E</strong> = <code>U D'</code> • <strong>E'</strong> = <code>U' D</code> • <strong>E2</strong> = <code>U2 D2</code></li>
-            <li><strong>S</strong> = <code>F' B</code> • <strong>S'</strong> = <code>F B'</code> • <strong>S2</strong> = <code>F2 B2</code></li>
+            <li><strong>M</strong>: xoay lát giữa dọc (trục X, layer 0)</li>
+            <li><strong>E</strong>: xoay lát giữa ngang (trục Y, layer 0)</li>
+            <li><strong>S</strong>: xoay lát giữa sâu (trục Z, layer 0)</li>
           </ul>
         </div>
       </div>
@@ -389,7 +389,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
     // =====================================================================
-    // 1. CẤU HÌNH NƯỚC ĐI & QUY ĐỔI TẦNG GIỮA (M, E, S)
+    // 1. CẤU HÌNH NƯỚC ĐI & TẦNG GIỮA (M, E, S XOAY THẬT TRÊN 3D)
     // =====================================================================
     let CUBE_SIZE = 3; // 2, 3, 4, 5, 6
 
@@ -426,15 +426,15 @@
       'B':  ['Xoay mặt Sau sang Trái 90°', 'Cùng chiều KĐH khi nhìn vào mặt Sau (B)'],
       "B'": ['Xoay mặt Sau sang Phải 90°', 'Ngược chiều KĐH khi nhìn vào mặt Sau (B)'],
       'B2': ['Xoay mặt Sau 180°', 'Quay nửa vòng mặt Sau (B)'],
-      'M':  ['Xoay tầng giữa M (R L\')', 'Quy đổi sang cặp R và L\' để giữ cố định tâm'],
-      "M'": ['Xoay tầng giữa M\' (R\' L)', 'Quy đổi sang cặp R\' và L'],
-      'M2': ['Xoay tầng giữa M2 (R2 L2)', 'Quay nửa vòng tầng giữa M'],
-      'E':  ['Xoay tầng giữa E (U D\')', 'Quy đổi sang cặp U và D\''],
-      "E'": ['Xoay tầng giữa E\' (U\' D)', 'Quy đổi sang cặp U\' và D'],
-      'E2': ['Xoay tầng giữa E2 (U2 D2)', 'Quay nửa vòng tầng giữa E'],
-      'S':  ['Xoay tầng giữa S (F\' B)', 'Quy đổi sang cặp F\' và B'],
-      "S'": ['Xoay tầng giữa S\' (F B\')', 'Quy đổi sang cặp F và B\''],
-      'S2': ['Xoay tầng giữa S2 (F2 B2)', 'Quay nửa vòng tầng giữa S']
+      'M':  ['Xoay tầng giữa M (trục X, lớp 0)', 'Xoay trực tiếp lát giữa dọc'],
+      "M'": ['Xoay tầng giữa M\' (trục X, lớp 0)', 'Xoay ngược lát giữa dọc'],
+      'M2': ['Xoay tầng giữa M2 (trục X, lớp 0)', 'Quay nửa vòng lát giữa dọc'],
+      'E':  ['Xoay tầng giữa E (trục Y, lớp 0)', 'Xoay trực tiếp lát giữa ngang'],
+      "E'": ['Xoay tầng giữa E\' (trục Y, lớp 0)', 'Xoay ngược lát giữa ngang'],
+      'E2': ['Xoay tầng giữa E2 (trục Y, lớp 0)', 'Quay nửa vòng lát giữa ngang'],
+      'S':  ['Xoay tầng giữa S (trục Z, lớp 0)', 'Xoay trực tiếp lát giữa sâu'],
+      "S'": ['Xoay tầng giữa S\' (trục Z, lớp 0)', 'Xoay ngược lát giữa sâu'],
+      'S2': ['Xoay tầng giữa S2 (trục Z, lớp 0)', 'Quay nửa vòng lát giữa sâu']
     };
 
     const FACES = [
@@ -465,13 +465,13 @@
       ]},
       { id: 'pll_full', name: 'PLL & M-Slice', cases: [
         { title: 'Ua Perm', sub: 'Xoay 3 cạnh cùng chiều KĐH', desc: 'Đặt mặt khớp đủ 3 màu ra sau (B).', alg: "R U' R U R U R U' R' U' R2", g: [4,4,4,3,3,3,3,3,3] },
-        { title: 'Ua Perm (M-Slice)', sub: 'Phiên bản dùng tầng giữa M', desc: 'Minh họa quy đổi M/M\'/M2 tự động.', alg: "M2 U M U2 M' U M2", g: [4,4,4,3,3,3,3,3,3] },
+        { title: 'Ua Perm (M-Slice)', sub: 'Phiên bản dùng tầng giữa M', desc: 'Xoay trực tiếp lát giữa M trên 3D.', alg: "M2 U M U2 M' U M2", g: [4,4,4,3,3,3,3,3,3] },
         { title: 'H Perm (M-Slice)', sub: 'Đổi 2 cặp cạnh đối nhau', desc: 'Nhanh và dễ nhớ với M2.', alg: "M2 U M2 U2 M2 U M2", g: [3,4,3,4,3,4,3,4,3] },
         { title: 'T Perm', sub: 'Đổi 2 góc phải + 2 cạnh đối', desc: 'Hoán vị rất phổ biến.', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", g: [3,3,3,3,3,3,3,3,3] }
       ]},
       { id: 'big', name: '4×4 / 5×5 / 6×6 Parity', cases: [
-        { title: 'OLL Parity (4×4, 6×6)', sub: 'Lật 1 cặp cạnh đôi', desc: 'Công thức chuẩn khi chỉ 1 cạnh bị lật ngược (chỉ tham khảo ký hiệu Rw/Lw).', alg: "Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'", g: [3,0,3,3,3,3,3,3,3], readonly: true },
-        { title: 'PLL Parity (4×4, 6×6)', sub: 'Đổi 2 cặp cạnh đối nhau', desc: 'Dùng ở cuối bước giải 4×4 & 6×6 (ký hiệu r/Uw).', alg: "r2 U2 r2 Uw2 r2 Uw2", g: [3,4,3,3,3,3,3,4,3], readonly: true }
+        { title: 'OLL Parity (4×4, 6×6)', sub: 'Lật 1 cặp cạnh đôi', desc: 'Công thức chuẩn khi chỉ 1 cạnh bị lật ngược (tham khảo Rw/Lw).', alg: "Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'", g: [3,0,3,3,3,3,3,3,3], readonly: true },
+        { title: 'PLL Parity (4×4, 6×6)', sub: 'Đổi 2 cặp cạnh đối nhau', desc: 'Dùng ở cuối bước giải 4×4 & 6×6 (tham khảo r/Uw).', alg: "r2 U2 r2 Uw2 r2 Uw2", g: [3,4,3,3,3,3,3,4,3], readonly: true }
       ]}
     ];
 
@@ -482,9 +482,9 @@
       { key: 'D', color: '#f8fafc', en: 'Down', desc: 'Mặt dưới — qua phải' },
       { key: 'F', color: '#22c55e', en: 'Front', desc: 'Mặt trước — cùng chiều' },
       { key: 'B', color: '#3b82f6', en: 'Back', desc: 'Mặt sau — cùng chiều' },
-      { key: 'M', color: '#60a5fa', en: 'Middle (R L\')', desc: 'Tầng giữa dọc — quy đổi tự động' },
-      { key: 'E', color: '#60a5fa', en: 'Equatorial (U D\')', desc: 'Tầng giữa ngang — quy đổi tự động' },
-      { key: 'S', color: '#60a5fa', en: 'Standing (F\' B)', desc: 'Tầng giữa sâu — quy đổi tự động' }
+      { key: 'M', color: '#60a5fa', en: 'Middle (layer 0)', desc: 'Tầng giữa dọc — xoay thật trên 3D' },
+      { key: 'E', color: '#60a5fa', en: 'Equatorial (layer 0)', desc: 'Tầng giữa ngang — xoay thật trên 3D' },
+      { key: 'S', color: '#60a5fa', en: 'Standing (layer 0)', desc: 'Tầng giữa sâu — xoay thật trên 3D' }
     ];
 
     function activateTab(tabName) {
@@ -566,7 +566,15 @@
       FACES.forEach(f => { net[f.key] = next[f.key]; });
     }
 
-    function applyMoveToNet(spec) { if (CUBE_SIZE === 3) applyTo(netState, spec); }
+    function applyTokenToNet(net, token) {
+      const expanded = expandToken(token);
+      for (const t of expanded) {
+        const sp = getMoveSpec(t);
+        if (!sp) return false;
+        applyTo(net, sp);
+      }
+      return true;
+    }
 
     function getColorCounts() {
       const counts = { U:0, R:0, F:0, D:0, L:0, B:0 };
@@ -615,7 +623,7 @@
       const btn = document.createElement('button');
       btn.className = 'move-btn' + (SLICE_EXPAND[m] ? ' slice-btn' : '');
       btn.textContent = m;
-      if (SLICE_EXPAND[m]) btn.title = 'Tầng giữa → ' + SLICE_EXPAND[m].join(' ');
+      if (SLICE_EXPAND[m]) btn.title = 'Tầng giữa (xoay thật trên 3D; quy đổi ' + SLICE_EXPAND[m].join(' ') + ' khi giải Kociemba)';
       btn.onclick = () => queueSequence(m, true);
       moveGrid.appendChild(btn);
     });
@@ -707,7 +715,7 @@
       let doubles = 0, sideFaces = 0, ease = 0;
       moves.forEach(m => {
         const isDouble = m.endsWith('2');
-        const isSide = 'LBD'.includes(m[0]);
+        const isSide = 'LBDMES'.includes(m[0]);
         if (isDouble) doubles++;
         if (isSide) sideFaces++;
         ease += (isDouble ? 1.5 : 1) * (isSide ? 1.1 : 1);
@@ -875,8 +883,7 @@
       const last = moveHistory.pop();
       updateHistoryUI();
       rebuildSolutionPlan([], 'Khối đã đổi, bấm "Tính lời giải" lại');
-      const invGroup = expandToken(last).slice().reverse().map(invertMove);
-      invGroup.forEach(t => queue.push({ token: t, record: false }));
+      queue.push({ token: invertMove(last), record: false });
       processQueue();
     };
 
@@ -993,6 +1000,14 @@
       return isSolvedNet(c);
     }
 
+    function buildNormalizedKociembaNet() {
+      const norm = solvedNet();
+      for (const tok of moveHistory) {
+        applyTokenToNet(norm, tok);
+      }
+      return norm;
+    }
+
     async function solveCurrent() {
       activateTab('solver');
       if (CUBE_SIZE !== 3) {
@@ -1001,7 +1016,7 @@
           setSolverNote(`Rubik ${CUBE_SIZE}×${CUBE_SIZE}: hãy bấm "Trộn" hoặc xoay tầng trước, rồi bấm "Tính lời giải" để xem chuỗi hoàn nguyên từng bước.`, 'ok');
           return;
         }
-        const invAll = moveHistory.slice().reverse().flatMap(tok => expandToken(tok).slice().reverse().map(invertMove));
+        const invAll = moveHistory.slice().reverse().map(invertMove);
         rebuildSolutionPlan(invAll, `Lời giải hoàn nguyên ${CUBE_SIZE}×${CUBE_SIZE} · ${invAll.length} bước`);
         setSolverNote(`Đã tạo chuỗi giải ngược (${invAll.length} bước) cho Rubik ${CUBE_SIZE}×${CUBE_SIZE}.`, 'ok');
         return;
@@ -1018,8 +1033,10 @@
       document.getElementById('btnHeaderSolve').disabled = true;
       setSolverNote('Đang tính lời giải Kociemba...' + (solverReady ? '' : ' (lần đầu có thể mất vài giây)'), 'ok');
       try {
-        const r = await solveString(netToKociembaString(netState));
-        const cands = buildCandidates(netState, r);
+        const hasSliceInHistory = moveHistory.some(t => !!SLICE_EXPAND[t]);
+        const targetNet = hasSliceInHistory ? buildNormalizedKociembaNet() : netState;
+        const r = await solveString(netToKociembaString(targetNet));
+        const cands = buildCandidates(targetNet, r);
         if (!cands.length) throw new Error('màu các ô không tạo thành khối hợp lệ, hãy kiểm tra lại');
         currentCands = cands;
         const fewest = cands.reduce((a, b) => (b.st.n < a.st.n ? b : a));
@@ -1027,7 +1044,11 @@
         const label = fewest === easiest || cands.length === 1 ? 'Lời giải' : 'Ít nước nhất';
         selectCandidate(fewest, label);
         renderCandidates();
-        setSolverNote(`Đã tìm ${cands.length} lời giải đã kiểm chứng. Ít nước nhất: ${fewest.st.n} nước.`, 'ok');
+        setSolverNote(
+          (hasSliceInHistory ? 'Đã quy đổi M/E/S về nước mặt để giải Kociemba. ' : '') +
+          `Đã tìm ${cands.length} lời giải đã kiểm chứng. Ít nước nhất: ${fewest.st.n} nước.`,
+          'ok'
+        );
       } catch (err) {
         clearCandidates();
         setSolverNote('Không tính được lời giải: ' + err.message, 'err');
@@ -1042,10 +1063,10 @@
     document.getElementById('btnLoadExternalPlan').onclick = () => {
       const val = (document.getElementById('externalMovesInput').value || '').replace(/,/g, ' ').trim();
       if (!val) return;
-      const expanded = tokenize(val).flatMap(expandToken).filter(t => getMoveSpec(t));
+      const moves = tokenize(val).filter(t => getMoveSpec(t));
       activateTab('solver');
       clearCandidates();
-      rebuildSolutionPlan(expanded, `Chuỗi hướng dẫn (${expanded.length} bước)`);
+      rebuildSolutionPlan(moves, `Chuỗi hướng dẫn (${moves.length} bước)`);
     };
     document.getElementById('btnCopyHistory').onclick = () => {
       const txt = moveHistory.join(' ');
@@ -1053,7 +1074,7 @@
     };
 
     // =====================================================================
-    // 6. Three.js: Khối 3D đa kích thước (2×2 → 6×6)
+    // 6. Three.js: Khối 3D đa kích thước (2×2 → 6×6) + M/E/S thật
     // =====================================================================
     const wrap = document.getElementById('canvasWrap');
     const statusEl = document.getElementById('moveStatus');
@@ -1078,7 +1099,7 @@
       wrap.classList.toggle('paint-mode', mode === 'paint');
       if (mode === 'paint') statusEl.textContent = 'Chạm vào ô trên khối 3D để tô màu • Kéo nền để xoay nhìn';
       else if (mode === 'orbit') statusEl.textContent = 'Kéo bất kỳ đâu để xoay góc nhìn 3D';
-      else statusEl.textContent = 'Kéo trên mặt khối để xoay tầng';
+      else statusEl.textContent = 'Kéo trên mặt/tầng khối để xoay';
     }
     document.getElementById('modePaint').onclick = () => setInteractionMode('paint');
     document.getElementById('modeOrbit').onclick = () => setInteractionMode('orbit');
@@ -1095,7 +1116,6 @@
       btnToggleMovePad.setAttribute('aria-expanded', open ? 'true' : 'false');
     };
 
-    // Chuyển đổi kích thước 2x2 / 3x3 / 4x4 / 5x5 / 6x6
     document.querySelectorAll('#sizeSwitch .mode-btn').forEach(btn => {
       btn.onclick = () => {
         if (isAnimating) return;
@@ -1234,7 +1254,6 @@
         });
         return;
       }
-      // Màu khởi tạo cho 2×2, 4×4, 5×5, 6×6
       const keys = ['R','L','U','D','F','B'];
       cubies.forEach(mesh => {
         mesh.quaternion.identity();
@@ -1337,7 +1356,10 @@
       );
       if (dragNDC.length() < 1e-4) return null;
       const dragDir = dragNDC.clone().normalize();
-      const candidateMoves = ['R',"R'",'L',"L'",'U',"U'",'D',"D'",'F',"F'",'B',"B'"];
+      const candidateMoves = [
+        'R',"R'",'L',"L'",'U',"U'",'D',"D'",'F',"F'",'B',"B'",
+        'M',"M'",'E',"E'",'S',"S'"
+      ];
       let bestMove = null, bestScore = 0.25;
       for (const m of candidateMoves) {
         const spec = getMoveSpec(m);
@@ -1358,12 +1380,15 @@
       const face = token[0], mod = token.slice(1);
       let axis = 'x', layer = 1, dir = -1;
       switch (face) {
-        case 'R': axis = 'x'; layer = 1; dir = -1; break;
-        case 'L': axis = 'x'; layer = -1; dir = 1; break;
-        case 'U': axis = 'y'; layer = 1; dir = -1; break;
-        case 'D': axis = 'y'; layer = -1; dir = 1; break;
-        case 'F': axis = 'z'; layer = 1; dir = -1; break;
-        case 'B': axis = 'z'; layer = -1; dir = 1; break;
+        case 'R': axis = 'x'; layer =  1; dir = -1; break;
+        case 'L': axis = 'x'; layer = -1; dir =  1; break;
+        case 'M': axis = 'x'; layer =  0; dir =  1; break;
+        case 'U': axis = 'y'; layer =  1; dir = -1; break;
+        case 'D': axis = 'y'; layer = -1; dir =  1; break;
+        case 'E': axis = 'y'; layer =  0; dir =  1; break;
+        case 'F': axis = 'z'; layer =  1; dir = -1; break;
+        case 'B': axis = 'z'; layer = -1; dir =  1; break;
+        case 'S': axis = 'z'; layer =  0; dir = -1; break;
         default: return null;
       }
       let turns = 1;
@@ -1378,6 +1403,11 @@
       const item = queue.shift();
       const spec = getMoveSpec(item.token);
       if (!spec) { processQueue(); return; }
+      if (spec.layer === 0 && CUBE_SIZE % 2 === 0) {
+        statusEl.textContent = `Khối ${CUBE_SIZE}×${CUBE_SIZE} chẵn không có tầng giữa ${item.token}`;
+        processQueue();
+        return;
+      }
       isAnimating = true;
       statusEl.textContent = 'Đang xoay: ' + item.token;
       const half = (CUBE_SIZE - 1) / 2;
@@ -1397,12 +1427,11 @@
         pivot.updateMatrixWorld(true);
         selected.forEach(c => {
           cubeGroup.attach(c);
-          // Làm tròn đúng lưới nửa bước cho cả size chẵn & lẻ
           c.position.set(Math.round(c.position.x * 2) / 2, Math.round(c.position.y * 2) / 2, Math.round(c.position.z * 2) / 2);
         });
         cubeGroup.remove(pivot);
-        if (CUBE_SIZE === 3) {
-          applyMoveToNet(spec);
+        if (CUBE_SIZE === 3 && spec.layer !== 0) {
+          applyTo(netState, spec);
           renderCubeFromNet();
           refreshNetUI();
         }
@@ -1416,14 +1445,13 @@
     window.queueSequence = function (seq, record = true, isSolveStep = false) {
       const rawTokens = tokenize(seq);
       rawTokens.forEach(tok => {
-        const expanded = expandToken(tok);
-        if (!expanded.every(t => getMoveSpec(t))) return;
+        if (!getMoveSpec(tok)) return;
         if (record && !isSolveStep) {
           moveHistory.push(tok);
           if (moveHistory.length > 60) moveHistory = moveHistory.slice(-60);
           rebuildSolutionPlan([], 'Khối đã đổi, bấm "Tính lời giải" lại');
         }
-        expanded.forEach(t => queue.push({ token: t, record: false }));
+        queue.push({ token: tok, record: false });
       });
       updateHistoryUI();
       processQueue();
@@ -1448,7 +1476,7 @@
     document.getElementById('btnScramble').onclick = () => {
       stopAutoPlay();
       if (isAnimating) return;
-      const pool = CUBE_SIZE === 3 ? MOVES : BASE_MOVES;
+      const pool = CUBE_SIZE % 2 === 1 ? MOVES : BASE_MOVES;
       const seq = [];
       for (let i = 0; i < 12; i++) seq.push(pool[Math.floor(Math.random() * pool.length)]);
       window.queueSequence(seq.join(' '), true);
