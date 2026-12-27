@@ -44,6 +44,7 @@
     .btn-warn { background: rgba(245,158,11,0.18); color: #fde68a; border-color: rgba(245,158,11,0.45); }
     .btn-sm { padding: 4px 8px; font-size: 0.76rem; border-radius: 7px; }
     .btn-action { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 7px 8px; font-size: 0.78rem; text-align: center; }
+    .btn.is-active { border-color: #facc15; color: #fde047; background: rgba(250,204,21,0.14); }
 
     main {
       flex: 1; display: grid; grid-template-columns: minmax(340px, 1.05fr) minmax(380px, 1.15fr);
@@ -110,6 +111,9 @@
     .swatch-pill.over .swatch-count { color: #fca5a5; }
     .swatch-dot { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(2,6,23,0.65); flex-shrink: 0; }
     .swatch-count { font-family: ui-monospace, monospace; font-size: 0.66rem; color: var(--muted); line-height: 1; }
+    .hint-line { font-size: 0.74rem; color: var(--muted); padding: 4px 10px; background: #0d1526; border-top: 1px solid var(--border); min-height: 24px; }
+    .hint-line.err { color: #fca5a5; }
+    .hint-line.ok { color: #86efac; }
     .controls-panel {
       display: none; border-top: 1px solid var(--border); background: var(--panel-2);
       padding: 10px; flex-direction: column; gap: 8px;
@@ -149,14 +153,6 @@
     .guide-box ol, .guide-box ul { padding-left: 18px; }
     .guide-box li { margin-bottom: 5px; }
     .toolbar-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .net-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
-    @media (max-width: 600px) { .net-grid { grid-template-columns: repeat(2, 1fr); } }
-    .face-box { background: #0d1526; border: 1px solid var(--border); border-radius: 10px; padding: 9px; cursor: pointer; }
-    .face-label { font-size: 0.76rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
-    .face-3x3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
-    .sticker { aspect-ratio: 1; border-radius: 6px; border: 2px solid rgba(2,6,23,0.75); cursor: pointer; transition: transform 0.08s ease; }
-    .sticker:active { transform: scale(0.92); }
-    .sticker.center { box-shadow: inset 0 0 0 2px rgba(2,6,23,0.45); position: relative; }
     .validation-msg {
       font-size: 0.8rem; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
       background: #0d1526; line-height: 1.45;
@@ -243,6 +239,9 @@
     }
     .move-chip.done { background: rgba(34,197,94,0.2); border-color: #22c55e; color: #86efac; }
     .move-chip.current { background: rgba(250,204,21,0.22); border-color: #facc15; color: #fde047; }
+    .candidate-box { display: flex; flex-direction: column; gap: 6px; }
+    .candidate-box:empty { display: none; }
+    .candidate-note { font-size: 0.74rem; color: #cbd5e1; line-height: 1.4; }
     .paste-input, .search-input {
       width: 100%; background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
       border-radius: 8px; padding: 7px 10px; font-size: 0.82rem;
@@ -310,6 +309,7 @@
       </div>
       <div class="canvas-wrap paint-mode" id="canvasWrap"></div>
       <div class="paint-bar"><div class="color-palette" id="colorPalette"></div></div>
+      <div class="hint-line" id="colorHint"></div>
       <div class="controls-panel" id="controlsPanel">
         <div class="move-grid" id="moveGrid"></div>
         <div class="log-bar">
@@ -330,7 +330,7 @@
 
       <div class="tab-content active" id="tab-colornet">
         <div class="guide-box">
-          <h4>Chụp ảnh / Tải ảnh nhận diện màu từng mặt (6 mặt)</h4>
+          <h4>Chụp ảnh nhận diện màu từng mặt (6 mặt)</h4>
           <div class="cam-box">
             <div class="cam-face-pills" id="camFacePills"></div>
             <div class="cam-stage" id="camStage">
@@ -372,16 +372,12 @@
         </div>
 
         <div class="guide-box">
-          <h4>Tô màu 6 mặt (chạm thẳng trên khối 3D hoặc lưới 54 ô bên dưới)</h4>
-          <div class="net-grid" id="netGrid"></div>
-          <div class="toolbar-row" style="margin-top:10px;">
-            <button class="btn btn-success" id="btnSolveFrom54">Tính lời giải từ 54 ô</button>
-            <button class="btn btn-primary btn-sm" id="btnApplyNetTo3D">Đồng bộ lại 3D</button>
-            <button class="btn btn-sm" id="btnFillSolved">Đặt 6 mặt chuẩn</button>
-          </div>
-          <div id="netValidation" class="validation-msg ok" style="margin-top:8px;">
-            Đủ 54/54 ô màu chuẩn. Bạn có thể tô mọi ô (kể cả ô giữa) trên khối 3D hoặc lưới 54 ô.
-          </div>
+          <h4>Tô màu trực tiếp trên khối 3D</h4>
+          <ul>
+            <li>Chọn màu ở thanh màu phía trên khối, rồi chạm vào ô cần tô.</li>
+            <li>Ô tâm của mỗi mặt là cố định, không tô được.</li>
+            <li>Khi đủ 9 ô mỗi màu, bấm <strong>Tính lời giải</strong> ở trên cùng.</li>
+          </ul>
         </div>
 
         <div class="guide-box">
@@ -403,8 +399,8 @@
           <div class="step-focus">
             <div class="step-badge" id="stepBadge">✓</div>
             <div>
-              <div class="step-explain-title" id="stepExplainTitle">Khối đang ở trạng thái sẵn sàng</div>
-              <div class="step-explain-sub" id="stepExplainSub">Nhập màu 54 ô rồi bấm "Tính lời giải", hoặc xoay/trộn khối để tạo hướng dẫn.</div>
+              <div class="step-explain-title" id="stepExplainTitle">Chưa có lời giải</div>
+              <div class="step-explain-sub" id="stepExplainSub">Tô màu khối 3D rồi bấm "Tính lời giải".</div>
             </div>
           </div>
           <div class="stepper-controls">
@@ -413,13 +409,22 @@
             <button class="btn btn-success" id="btnNextStep">Bước tiếp ▶</button>
           </div>
           <div id="computedSolverMsg" class="validation-msg" style="display:none;"></div>
+          <div class="candidate-box" id="candidateBox"></div>
           <div class="move-chips" id="solutionChips"></div>
+        </div>
+        <div class="guide-box">
+          <h4>Hai kiểu lời giải</h4>
+          <ul>
+            <li><strong>Ít nước nhất:</strong> số nước ít nhất trong các lời giải tìm được.</li>
+            <li><strong>Dễ làm nhất:</strong> ước lượng dựa trên nước đôi (nặng hơn) và các mặt L, B, D (ít tự nhiên hơn với tay thuận). Đây là ước lượng, không phải số đo tuyệt đối.</li>
+          </ul>
         </div>
         <div class="guide-box">
           <h4>Cách theo dõi trực quan</h4>
           <ul>
-            <li>Ở bước hiện tại, bạn có thể chuyển sang <strong>Xoay góc nhìn</strong> để soi mặt sau hoặc mặt đáy mà không làm hỏng trạng thái giải.</li>
-            <li>Bấm trực tiếp vào bất kỳ chip bước nào trong danh sách để xem diễn giải tiếng Việt của bước đó.</li>
+            <li>Khối 3D sẽ thực hiện từng bước, nên bạn có thể làm theo trên khối thật.</li>
+            <li>Chọn <strong>Xoay góc nhìn</strong> để soi mặt sau hoặc đáy mà không làm hỏng trạng thái.</li>
+            <li>Bấm vào chip bước bất kỳ để nhảy tới bước đó.</li>
           </ul>
         </div>
       </div>
@@ -463,8 +468,6 @@
   </main>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/cubejs@1.3.2/lib/cube.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/cubejs@1.3.2/lib/solve.js"></script>
   <script>
     const MOVES = ['R',"R'",'R2','L',"L'",'L2','U',"U'",'U2','D',"D'",'D2','F',"F'",'F2','B',"B'",'B2','M',"M'",'M2','E',"E'",'E2','S',"S'",'S2'];
 
@@ -506,6 +509,8 @@
       { key: 'L', name: 'Trái (L)', short: 'Cam', color: '#f97316', hex: 0xf97316 },
       { key: 'B', name: 'Sau (B)', short: 'Xanh dương', color: '#3b82f6', hex: 0x3b82f6 }
     ];
+    const FACE_COLOR = {};
+    FACES.forEach(f => FACE_COLOR[f.key] = f);
 
     const STAGES = [
       { id: 't1', name: 'Tầng 1: Góc trắng', cases: [
@@ -544,19 +549,31 @@
     }
     document.querySelectorAll('.tab-btn').forEach(b => { b.onclick = () => activateTab(b.dataset.tab); });
 
-    // ===== Lưới 54 ô: nguồn dữ liệu duy nhất cho trạng thái khối =====
+    // =====================================================================
+    // 1. TRẠNG THÁI KHỐI: lưới 54 ô là nguồn dữ liệu duy nhất
+    // =====================================================================
     let selectedColorKey = 'U';
     let netState = {};
-    function resetNetState() {
-      netState = {};
-      FACES.forEach(f => { netState[f.key] = Array(9).fill(f.key); });
+    function solvedNet() {
+      const n = {};
+      FACES.forEach(f => { n[f.key] = Array(9).fill(f.key); });
+      return n;
     }
-    resetNetState();
+    function cloneNet(n) {
+      const c = {};
+      FACES.forEach(f => { c[f.key] = n[f.key].slice(); });
+      return c;
+    }
+    function sameNet(a, b) {
+      return FACES.every(f => a[f.key].every((v, i) => v === b[f.key][i]));
+    }
+    function isSolvedNet(n) {
+      return FACES.every(f => n[f.key].every(v => v === f.key));
+    }
+    netState = solvedNet();
 
-    // Vector pháp tuyến theo thứ tự material của BoxGeometry: +x, -x, +y, -y, +z, -z
     const NORMALS = [[1,0,0], [-1,0,0], [0,1,0], [0,-1,0], [0,0,1], [0,0,-1]];
 
-    // Từ (mặt, chỉ số ô 0-8) → vị trí cubie [x,y,z] và pháp tuyến ra ngoài của ô
     function stickerPos(fk, i) {
       const r = Math.floor(i / 3), c = i % 3;
       switch (fk) {
@@ -565,22 +582,19 @@
         case 'U': return { p: [c - 1, 1, r - 1], n: [0, 1, 0] };
         case 'D': return { p: [c - 1, -1, 1 - r], n: [0, -1, 0] };
         case 'F': return { p: [c - 1, 1 - r, 1], n: [0, 0, 1] };
-        default:  return { p: [1 - c, 1 - r, -1], n: [0, 0, -1] }; // B
+        default:  return { p: [1 - c, 1 - r, -1], n: [0, 0, -1] };
       }
     }
 
-    // Ngược lại: vị trí + pháp tuyến → (mặt, chỉ số ô)
     function locate(p, n) {
-      const x = p[0], y = p[1], z = p[2];
-      if (n[0] === 1)  return ['R', (1 - y) * 3 + (z + 1)];
-      if (n[0] === -1) return ['L', (1 - y) * 3 + (1 - z)];
-      if (n[1] === 1)  return ['U', (z + 1) * 3 + (x + 1)];
-      if (n[1] === -1) return ['D', (1 - z) * 3 + (x + 1)];
-      if (n[2] === 1)  return ['F', (1 - y) * 3 + (x + 1)];
-      return ['B', (1 - y) * 3 + (1 - x)];
+      if (n[0] === 1)  return ['R', (1 - p[1]) * 3 + (p[2] + 1)];
+      if (n[0] === -1) return ['L', (1 - p[1]) * 3 + (1 - p[2])];
+      if (n[1] === 1)  return ['U', (p[2] + 1) * 3 + (p[0] + 1)];
+      if (n[1] === -1) return ['D', (1 - p[2]) * 3 + (p[0] + 1)];
+      if (n[2] === 1)  return ['F', (1 - p[1]) * 3 + (p[0] + 1)];
+      return ['B', (1 - p[1]) * 3 + (1 - p[0])];
     }
 
-    // Quay 90° quanh trục (0=X, 1=Y, 2=Z), đúng quy ước phải của THREE.js
     function rot90(v, a) {
       const x = v[0], y = v[1], z = v[2];
       if (a === 0) return [x, -z, y];
@@ -588,13 +602,12 @@
       return [-y, x, z];
     }
 
-    // Áp dụng một nước xoay lên lưới 54 ô: các ô trong lớp xoay đổi vị trí
-    function applyMoveToNet(spec) {
+    function applyTo(net, spec) {
       const AX = spec.axis === 'x' ? 0 : (spec.axis === 'y' ? 1 : 2);
       const turns = ((Math.round(spec.angle / (Math.PI / 2)) % 4) + 4) % 4;
-      const old = JSON.parse(JSON.stringify(netState));
+      const old = cloneNet(net);
       const next = {};
-      FACES.forEach(f => next[f.key] = Array(9).fill(null));
+      FACES.forEach(f => { next[f.key] = Array(9); });
       FACES.forEach(f => {
         for (let i = 0; i < 9; i++) {
           const s = stickerPos(f.key, i);
@@ -606,13 +619,29 @@
           next[nk][ni] = old[f.key][i];
         }
       });
-      netState = next;
+      FACES.forEach(f => { net[f.key] = next[f.key]; });
     }
+
+    function applyMoveToNet(spec) { applyTo(netState, spec); }
 
     function getColorCounts() {
       const counts = { U:0, R:0, F:0, D:0, L:0, B:0 };
       FACES.forEach(f => netState[f.key].forEach(k => counts[k] = (counts[k] || 0) + 1));
       return counts;
+    }
+
+    function validateNet() {
+      const counts = getColorCounts();
+      const bad = FACES.filter(f => counts[f.key] !== 9).map(f => `${f.short}: ${counts[f.key]}/9`);
+      const el = document.getElementById('colorHint');
+      if (bad.length) {
+        el.className = 'hint-line err';
+        el.textContent = 'Chưa đủ 9 ô mỗi màu — đang lệch: ' + bad.join(', ');
+        return false;
+      }
+      el.className = 'hint-line ok';
+      el.textContent = 'Đủ 9 ô cho cả 6 màu. Bấm "Tính lời giải" ở trên cùng.';
+      return true;
     }
 
     function renderPalette() {
@@ -630,54 +659,9 @@
       });
     }
 
-    function renderNet() {
-      const netGridEl = document.getElementById('netGrid');
-      netGridEl.innerHTML = '';
-      FACES.forEach(f => {
-        const box = document.createElement('div');
-        box.className = 'face-box';
-        box.onclick = () => focusFace(f.key);
-        box.innerHTML = `<div class="face-label"><span>${f.name}</span><span>${f.short}</span></div>`;
-        const grid = document.createElement('div');
-        grid.className = 'face-3x3';
-        for (let i = 0; i < 9; i++) {
-          const st = document.createElement('div');
-          st.className = 'sticker' + (i === 4 ? ' center' : '');
-          const cObj = FACES.find(x => x.key === netState[f.key][i]) || FACES[0];
-          st.style.background = cObj.color;
-          st.onclick = (ev) => {
-            ev.stopPropagation();
-            netState[f.key][i] = selectedColorKey;
-            applyNetTo3D(false);
-            refreshNetUI();
-            focusFace(f.key);
-          };
-          grid.appendChild(st);
-        }
-        box.appendChild(grid);
-        netGridEl.appendChild(box);
-      });
-    }
-
-    // Cập nhật lưới, palette và kiểm tra (không xoay khối)
     function refreshNetUI() {
-      renderNet();
       renderPalette();
       validateNet();
-    }
-
-    function validateNet() {
-      const counts = getColorCounts();
-      const bad = FACES.filter(f => counts[f.key] !== 9).map(f => `${f.short}: ${counts[f.key]}/9`);
-      const el = document.getElementById('netValidation');
-      if (bad.length) {
-        el.className = 'validation-msg err';
-        el.textContent = 'Chưa đủ 9 ô mỗi màu — đang lệch: ' + bad.join(', ');
-        return false;
-      }
-      el.className = 'validation-msg ok';
-      el.textContent = 'Hợp lệ: đủ 9 ô cho cả 6 màu (54/54 ô). Bấm "Tính lời giải từ 54 ô" để xem hướng dẫn.';
-      return true;
     }
 
     const moveGrid = document.getElementById('moveGrid');
@@ -689,7 +673,9 @@
       moveGrid.appendChild(btn);
     });
 
-    // ===== Full Cases =====
+    // =====================================================================
+    // 2. Full Cases
+    // =====================================================================
     let activeStage = 'all', searchTerm = '';
     const miniPalette = ['#1e293b', '#f8fafc', '#22c55e', '#facc15', '#38bdf8'];
     function renderCases() {
@@ -728,8 +714,9 @@
             <div class="case-desc">${c.desc}</div>
             <div class="alg-row">
               <code class="alg-code">${c.alg}</code>
-              <button class="btn btn-success btn-sm" onclick="queueSequence('${c.alg.replace(/'/g, "\\'")}', true)">Minh họa 3D</button>
+              <button class="btn btn-success btn-sm">Minh họa 3D</button>
             </div>`;
+          card.querySelector('button').onclick = () => queueSequence(c.alg, true);
           list.appendChild(card);
         });
       });
@@ -745,37 +732,58 @@
         <td><span class="face-pill" style="background:${r.color};">${r.key}</span></td>
         <td><strong>${r.en}</strong></td>
         <td style="color:#cbd5e1;">${r.desc}</td>
-        <td><button class="btn btn-sm" onclick="queueSequence('${r.key}', true)">Thử</button></td>`;
+        <td><button class="btn btn-sm">Thử</button></td>`;
+      tr.querySelector('button').onclick = () => queueSequence(r.key, true);
       notationBody.appendChild(tr);
     });
 
-    // ===== Kế hoạch giải & stepper =====
-    let moveHistory = [];
-    let solvePlan = [];
-    let solveIndex = 0;
-    let autoPlayTimer = null;
-
+    // =====================================================================
+    // 3. Chuỗi nước đi & hướng dẫn từng bước
+    // =====================================================================
+    function tokenize(s) {
+      return String(s || '').trim().split(/\s+/).filter(Boolean);
+    }
     function invertMove(m) {
       if (m.endsWith('2')) return m;
       if (m.endsWith("'")) return m.slice(0, -1);
       return m + "'";
     }
+    function invertSeq(moves) {
+      return moves.slice().reverse().map(invertMove);
+    }
+
+    // Đo độ khó. Hệ số là ước lượng, có thể chỉnh:
+    //   nước đôi nặng hơn (1.5), và các mặt L, B, D ít tự nhiên hơn với tay thuận (1.1).
+    function effortOf(moves) {
+      let doubles = 0, sideFaces = 0, ease = 0;
+      moves.forEach(m => {
+        const isDouble = m.endsWith('2');
+        const isSide = 'LBD'.includes(m[0]);
+        if (isDouble) doubles++;
+        if (isSide) sideFaces++;
+        ease += (isDouble ? 1.5 : 1) * (isSide ? 1.1 : 1);
+      });
+      return { n: moves.length, doubles, sideFaces, ease: Math.round(ease * 10) / 10 };
+    }
+
+    let moveHistory = [];
+    let solvePlan = [];
+    let solveIndex = 0;
+    let autoPlayTimer = null;
+    let currentCands = [];
+    let activeCandKey = null;
 
     function stopAutoPlay() {
       if (autoPlayTimer) { clearInterval(autoPlayTimer); autoPlayTimer = null; }
       document.getElementById('btnAutoPlay').textContent = 'Phát tự động';
     }
 
-    function rebuildSolutionPlan(customMoves, title) {
+    function rebuildSolutionPlan(moves, title) {
       stopAutoPlay();
-      if (Array.isArray(customMoves)) {
-        solvePlan = customMoves.slice();
-        document.getElementById('planTitle').textContent = title || 'Hướng dẫn giải từng bước';
-      } else {
-        solvePlan = moveHistory.slice().reverse().map(invertMove);
-        document.getElementById('planTitle').textContent = 'Giải ngược lịch sử xoay';
-      }
+      solvePlan = moves.slice();
       solveIndex = 0;
+      document.getElementById('planTitle').textContent = title || 'Hướng dẫn giải từng bước';
+      if (!moves.length) clearCandidates();
       renderSolutionPlan();
     }
 
@@ -787,12 +795,12 @@
       const subEl = document.getElementById('stepExplainSub');
       if (!solvePlan.length) {
         badge.textContent = '✓';
-        titleEl.textContent = 'Khối đang ở trạng thái sẵn sàng';
-        subEl.textContent = 'Chọn màu ở dưới khối 3D để tô mặt thật của bạn, rồi bấm "Tính lời giải".';
+        titleEl.textContent = 'Chưa có lời giải';
+        subEl.textContent = 'Tô màu khối 3D rồi bấm "Tính lời giải".';
       } else if (solveIndex >= solvePlan.length) {
         badge.textContent = '★';
         titleEl.textContent = 'Đã hoàn tất toàn bộ lời giải!';
-        subEl.textContent = 'Bạn có thể bấm "Bước trước" để xem lại hoặc tô khối mới.';
+        subEl.textContent = 'Bấm "Bước trước" để xem lại hoặc tô khối mới.';
       } else {
         const m = solvePlan[solveIndex];
         const info = MOVE_DESC_VI[m] || ['Thực hiện bước xoay ' + m, 'Giữ nguyên hướng nhìn mặt Trước (F)'];
@@ -814,8 +822,74 @@
       });
     }
 
+    function setSolverNote(text, kind) {
+      const box = document.getElementById('computedSolverMsg');
+      box.style.display = 'block';
+      box.className = 'validation-msg ' + (kind === 'err' ? 'err' : 'ok');
+      box.textContent = text;
+    }
+
     function updateHistoryUI() {
       document.getElementById('historyText').textContent = moveHistory.length ? 'Lịch sử xoay: ' + moveHistory.join(' ') : 'Lịch sử xoay: (trống)';
+    }
+
+    // ----- Hiển thị các lời giải ứng viên để người dùng chọn -----
+    function clearCandidates() {
+      currentCands = [];
+      activeCandKey = null;
+      document.getElementById('candidateBox').innerHTML = '';
+    }
+
+    function renderCandidates() {
+      const box = document.getElementById('candidateBox');
+      box.innerHTML = '';
+      if (!currentCands.length) return;
+
+      const fewest = currentCands.reduce((a, b) => (b.st.n < a.st.n ? b : a));
+      const easiest = currentCands.reduce((a, b) => (b.st.ease < a.st.ease ? b : a));
+      const same = fewest === easiest;
+
+      const note = document.createElement('div');
+      note.className = 'candidate-note';
+      note.textContent = same
+        ? `Tìm được 1 lời giải đã kiểm chứng: ${fewest.st.n} nước.`
+        : `Chọn kiểu lời giải: ít nước nhất (${fewest.st.n} nước) hoặc dễ làm nhất (${easiest.st.n} nước, độ khó ước tính ${easiest.st.ease}).`;
+      box.appendChild(note);
+
+      const row = document.createElement('div');
+      row.className = 'toolbar-row';
+      const options = same ? [{ c: fewest, label: `Lời giải (${fewest.st.n} nước)` }] : [
+        { c: fewest, label: `Ít nước nhất · ${fewest.st.n} nước` },
+        { c: easiest, label: `Dễ làm nhất · ${easiest.st.n} nước` }
+      ];
+      options.forEach(o => {
+        const b = document.createElement('button');
+        b.className = 'btn btn-sm' + (activeCandKey === o.c.key ? ' is-active' : '');
+        b.textContent = o.label;
+        b.onclick = () => selectCandidate(o.c, o.label);
+        row.appendChild(b);
+      });
+      box.appendChild(row);
+    }
+
+    function selectCandidate(c, label) {
+      activeCandKey = c.key;
+      rebuildSolutionPlan(c.moves, `${label} · ${c.st.n} bước`);
+      renderCandidates();
+    }
+
+    // Từ kết quả thô của worker, tạo các lời giải đã kiểm chứng (khử trùng lặp)
+    function buildCandidates(net, r) {
+      const list = [];
+      const add = (name, arr) => {
+        if (!arr.length || !verifySolution(net, arr)) return;
+        const key = arr.join(' ');
+        if (list.some(c => c.key === key)) return;
+        list.push({ key, moves: arr, name, st: effortOf(arr) });
+      };
+      add('A', tokenize(r.sol));
+      if (r.sol2raw) add('B', invertSeq(tokenize(r.sol2raw)));
+      return list;
     }
 
     document.getElementById('btnPrevStep').onclick = () => {
@@ -850,43 +924,235 @@
       autoPlayTimer = setInterval(stepFn, 420);
     };
 
-    document.getElementById('btnClearLog').onclick = () => { moveHistory = []; updateHistoryUI(); rebuildSolutionPlan([]); };
+    document.getElementById('btnClearLog').onclick = () => { moveHistory = []; updateHistoryUI(); };
     document.getElementById('btnUndo').onclick = () => {
       stopAutoPlay();
       if (isAnimating || !moveHistory.length) return;
       const last = moveHistory.pop();
       updateHistoryUI();
-      rebuildSolutionPlan();
+      rebuildSolutionPlan([], 'Khối đã đổi, bấm "Tính lời giải" lại');
       queueSequence(invertMove(last), false, true);
     };
 
-    // ===== Three.js: khối 3D, tô màu, xoay theo mặt =====
+    // =====================================================================
+    // 4. Bộ giải CubeJS chạy trong Web Worker
+    //    Worker trả về 2 kết quả: lời giải trực tiếp (sol) và lời giải
+    //    từ trạng thái nghịch đảo (sol2raw, cần đảo ngược ở luồng chính).
+    // =====================================================================
+    const SOLVER_SRC = `
+      self.window = self;
+      self.importScripts('https://cdn.jsdelivr.net/npm/cubejs@1.3.2/lib/cube.js',
+                         'https://cdn.jsdelivr.net/npm/cubejs@1.3.2/lib/solve.js');
+      var inited = false;
+      function ensure() { if (!inited) { self.Cube.initSolver(); inited = true; } }
+      self.onmessage = function (e) {
+        var d = e.data;
+        try {
+          ensure();
+          if (d.type === 'warm') { self.postMessage({ type: 'ready' }); return; }
+          if (d.type === 'solve') {
+            var sol = self.Cube.fromString(d.s).solve();
+            var sol2raw = null;
+            try { sol2raw = self.Cube.fromString(d.s).inverse().solve(); } catch (e2) { sol2raw = null; }
+            self.postMessage({ type: 'solution', id: d.id, sol: sol, sol2raw: sol2raw });
+          }
+        } catch (err) {
+          self.postMessage({ type: 'error', id: d.id, msg: String((err && err.message) || err) });
+        }
+      };
+    `;
+
+    let solverWorker = null;
+    let solverReady = false;
+    let solveBusy = false;
+    let solveSeq = 0;
+    let solvePending = null;
+
+    function resetSolverWorker() {
+      if (solverWorker) solverWorker.terminate();
+      solverWorker = null;
+      solverReady = false;
+    }
+
+    function getSolver() {
+      if (solverWorker) return solverWorker;
+      if (typeof Worker === 'undefined') throw new Error('thiết bị không hỗ trợ Web Worker');
+      const url = URL.createObjectURL(new Blob([SOLVER_SRC], { type: 'text/javascript' }));
+      solverWorker = new Worker(url);
+      solverWorker.onmessage = (e) => {
+        const d = e.data;
+        if (d.type === 'ready') {
+          solverReady = true;
+          setSolverNote('Bộ giải đã sẵn sàng. Đang tự kiểm tra...', 'ok');
+          runSelfTests();
+          return;
+        }
+        if (solvePending && d.id === solvePending.id) {
+          const p = solvePending;
+          solvePending = null;
+          clearTimeout(p.timer);
+          if (d.type === 'solution') p.resolve(d);
+          else p.reject(new Error(d.msg));
+        }
+      };
+      solverWorker.onerror = () => {
+        const msg = 'không tải được bộ giải (cần mạng khi mở app lần đầu)';
+        if (solvePending) {
+          const p = solvePending;
+          solvePending = null;
+          clearTimeout(p.timer);
+          p.reject(new Error(msg));
+        }
+        resetSolverWorker();
+        setSolverNote('Bộ giải lỗi: ' + msg, 'err');
+      };
+      return solverWorker;
+    }
+
+    function solveString(s) {
+      return new Promise((resolve, reject) => {
+        let w;
+        try { w = getSolver(); } catch (e) { reject(e); return; }
+        const id = ++solveSeq;
+        const timer = setTimeout(() => {
+          if (solvePending && solvePending.id === id) {
+            solvePending = null;
+            resetSolverWorker();
+            reject(new Error('quá 60 giây, đã khởi động lại bộ giải'));
+          }
+        }, 60000);
+        solvePending = { id, resolve, reject, timer };
+        w.postMessage({ type: 'solve', id, s });
+      });
+    }
+
+    const KOC_FACE_ORDER = ['U', 'R', 'F', 'D', 'L', 'B'];
+    function kocPos(fk, i) {
+      const r = Math.floor(i / 3), c = i % 3;
+      switch (fk) {
+        case 'U': return { p: [c - 1, 1, r - 1], n: [0, 1, 0] };
+        case 'R': return { p: [1, 1 - r, 1 - c], n: [1, 0, 0] };
+        case 'F': return { p: [c - 1, 1 - r, 1], n: [0, 0, 1] };
+        case 'D': return { p: [c - 1, -1, 1 - r], n: [0, -1, 0] };
+        case 'L': return { p: [-1, 1 - r, c - 1], n: [-1, 0, 0] };
+        default:  return { p: [1 - c, 1 - r, -1], n: [0, 0, -1] };
+      }
+    }
+    function netToKociembaString(net) {
+      let s = '';
+      for (const fk of KOC_FACE_ORDER) {
+        for (let i = 0; i < 9; i++) {
+          const { p, n } = kocPos(fk, i);
+          const [nk, ni] = locate(p, n);
+          s += net[nk][ni];
+        }
+      }
+      return s;
+    }
+
+    function verifySolution(net, moves) {
+      const c = cloneNet(net);
+      for (const m of moves) {
+        const spec = getMoveSpec(m);
+        if (!spec) return false;
+        applyTo(c, spec);
+      }
+      return isSolvedNet(c);
+    }
+
+    let selfTestDone = false;
+    async function runSelfTests() {
+      if (solveBusy || selfTestDone) return;
+      solveBusy = true;
+      let geomOK = false, solverOK = false, detail = '';
+      try {
+        const base = solvedNet();
+        const t = cloneNet(base);
+        for (let k = 0; k < 4; k++) applyTo(t, getMoveSpec('R'));
+        geomOK = sameNet(t, base);
+
+        const scr = solvedNet();
+        for (let k = 0; k < 20; k++) {
+          applyTo(scr, getMoveSpec(MOVES[Math.floor(Math.random() * MOVES.length)]));
+        }
+        const r = await solveString(netToKociembaString(scr));
+        solverOK = verifySolution(scr, tokenize(r.sol));
+      } catch (e) {
+        detail = e.message;
+      } finally {
+        solveBusy = false;
+        selfTestDone = true;
+      }
+      const ok = geomOK && solverOK;
+      setSolverNote(`Tự kiểm tra: hình học ${geomOK ? 'đúng' : 'SAI'}, bộ giải ${solverOK ? 'đúng' : 'SAI'}`
+        + (detail ? ` (${detail})` : '') + '.', ok ? 'ok' : 'err');
+    }
+
+    async function solveCurrent() {
+      if (solveBusy) { setSolverNote('Đang tính, vui lòng chờ...', 'ok'); return; }
+      activateTab('solver');
+      if (!validateNet()) {
+        setSolverNote('Mỗi màu cần đủ đúng 9 ô trước khi giải.', 'err');
+        return;
+      }
+      if (isSolvedNet(netState)) {
+        rebuildSolutionPlan([], 'Khối đã ở trạng thái hoàn chỉnh');
+        setSolverNote('Khối đã giải xong.', 'ok');
+        return;
+      }
+      solveBusy = true;
+      document.getElementById('btnHeaderSolve').disabled = true;
+      setSolverNote('Đang tính lời giải...' + (solverReady ? '' : ' (lần đầu có thể mất vài giây)'), 'ok');
+      try {
+        const r = await solveString(netToKociembaString(netState));
+        const cands = buildCandidates(netState, r);
+        if (!cands.length) throw new Error('không có lời giải nào vượt qua kiểm chứng, hãy kiểm tra lại màu các ô');
+        currentCands = cands;
+        const fewest = cands.reduce((a, b) => (b.st.n < a.st.n ? b : a));
+        const easiest = cands.reduce((a, b) => (b.st.ease < a.st.ease ? b : a));
+        const label = fewest === easiest || cands.length === 1 ? 'Lời giải' : 'Ít nước nhất';
+        selectCandidate(fewest, label);
+        setSolverNote(`Đã tìm ${cands.length} lời giải đã kiểm chứng. Ít nước nhất: ${fewest.st.n} nước. Dễ làm nhất: ${easiest.st.n} nước. Chọn ở dưới.`, 'ok');
+      } catch (err) {
+        clearCandidates();
+        setSolverNote('Không tính được lời giải: ' + err.message, 'err');
+      } finally {
+        solveBusy = false;
+        document.getElementById('btnHeaderSolve').disabled = false;
+      }
+    }
+
+    document.getElementById('btnHeaderSolve').onclick = solveCurrent;
+
+    document.getElementById('btnLoadExternalPlan').onclick = () => {
+      const val = (document.getElementById('externalMovesInput').value || '').replace(/,/g, ' ').trim();
+      if (!val) return;
+      const moves = tokenize(val).filter(t => getMoveSpec(t));
+      activateTab('solver');
+      clearCandidates();
+      rebuildSolutionPlan(moves, `Chuỗi hướng dẫn (${moves.length} bước)`);
+    };
+    document.getElementById('btnCopyHistory').onclick = () => {
+      const txt = moveHistory.join(' ');
+      if (txt && navigator.clipboard) { navigator.clipboard.writeText(txt); statusEl.textContent = 'Đã copy lịch sử xoay'; }
+    };
+
+    // =====================================================================
+    // 5. Three.js: khối 3D, tô màu, xoay theo mặt
+    // =====================================================================
     const wrap = document.getElementById('canvasWrap');
     const statusEl = document.getElementById('moveStatus');
-    let scene, camera, renderer, cubeGroup, cubies = [];
+    let scene = null, camera = null, renderer = null, cubeGroup = null, cubies = [];
     let isAnimating = false;
     const queue = [];
     let interactionMode = 'paint';
-    const orbitQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.52, -0.68, 0, 'YXZ'));
-    const raycaster = new THREE.Raycaster();
-    const pointerNDC = new THREE.Vector2();
+    let orbitQuat = null, AXIS_X = null, AXIS_Y = null, FACE_VIEW_ROT = null;
+    let raycaster = null, pointerNDC = null;
     let dragState = null;
-
-    const AXIS_X = new THREE.Vector3(1, 0, 0);
-    const AXIS_Y = new THREE.Vector3(0, 1, 0);
-    // Hướng khối để mặt tương ứng nhìn thẳng về phía người dùng
-    const FACE_VIEW_ROT = {
-      F: new THREE.Quaternion(),
-      B: new THREE.Quaternion().setFromAxisAngle(AXIS_Y, Math.PI),
-      R: new THREE.Quaternion().setFromAxisAngle(AXIS_Y, -Math.PI / 2),
-      L: new THREE.Quaternion().setFromAxisAngle(AXIS_Y, Math.PI / 2),
-      U: new THREE.Quaternion().setFromAxisAngle(AXIS_X, Math.PI / 2),
-      D: new THREE.Quaternion().setFromAxisAngle(AXIS_X, -Math.PI / 2)
-    };
     let focusTarget = null;
 
     function focusFace(key) {
-      if (!cubeGroup || !FACE_VIEW_ROT[key]) return;
+      if (!cubeGroup || !FACE_VIEW_ROT || !FACE_VIEW_ROT[key]) return;
       focusTarget = FACE_VIEW_ROT[key].clone();
     }
 
@@ -917,9 +1183,23 @@
 
     function init3D() {
       if (typeof THREE === 'undefined') {
-        wrap.innerHTML = '<div style="padding:24px;color:#fca5a5;text-align:center;">Không tải được Three.js. Hãy kiểm tra kết nối mạng.</div>';
-        return;
+        wrap.innerHTML = '<div style="padding:24px;color:#fca5a5;text-align:center;line-height:1.5;">Không tải được Three.js (khối 3D).<br>Hãy kiểm tra kết nối mạng rồi mở lại app. Phần chụp camera và bộ giải vẫn dùng được.</div>';
+        return false;
       }
+      AXIS_X = new THREE.Vector3(1, 0, 0);
+      AXIS_Y = new THREE.Vector3(0, 1, 0);
+      orbitQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.52, -0.68, 0, 'YXZ'));
+      raycaster = new THREE.Raycaster();
+      pointerNDC = new THREE.Vector2();
+      FACE_VIEW_ROT = {
+        F: new THREE.Quaternion(),
+        B: new THREE.Quaternion().setFromAxisAngle(AXIS_Y, Math.PI),
+        R: new THREE.Quaternion().setFromAxisAngle(AXIS_Y, -Math.PI / 2),
+        L: new THREE.Quaternion().setFromAxisAngle(AXIS_Y, Math.PI / 2),
+        U: new THREE.Quaternion().setFromAxisAngle(AXIS_X, Math.PI / 2),
+        D: new THREE.Quaternion().setFromAxisAngle(AXIS_X, -Math.PI / 2)
+      };
+
       scene = new THREE.Scene();
       const w = wrap.clientWidth || 440, h = wrap.clientHeight || 360;
       camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 100);
@@ -967,10 +1247,11 @@
         }
         renderer.render(scene, camera);
       })();
+      return true;
     }
 
-    // Dựng 27 cubie ở vị trí chuẩn; màu được gán sau đó từ netState
     function buildCube() {
+      if (!cubeGroup) return;
       while (cubeGroup.children.length) cubeGroup.remove(cubeGroup.children[0]);
       cubies = [];
       const geo = new THREE.BoxGeometry(0.95, 0.95, 0.95);
@@ -991,8 +1272,6 @@
       renderCubeFromNet();
     }
 
-    // Vẽ lại màu khối 3D hoàn toàn từ netState. Mỗi cubie được đưa về hướng chuẩn,
-    // nên chỉ số material luôn khớp với pháp tuyến cố định.
     function renderCubeFromNet() {
       if (!cubies.length) return;
       cubies.forEach(mesh => {
@@ -1003,21 +1282,9 @@
           const onSurface = p[0] * n[0] + p[1] * n[1] + p[2] * n[2] === 1;
           if (!onSurface) { mesh.material[m].color.setHex(0x111827); return; }
           const [fk, idx] = locate(p, n);
-          const fObj = FACES.find(f => f.key === netState[fk][idx]) || FACES[0];
-          mesh.material[m].color.setHex(fObj.hex);
+          mesh.material[m].color.setHex(FACE_COLOR[netState[fk][idx]].hex);
         });
       });
-    }
-
-    function applyNetTo3D(resetHistory = true) {
-      if (!cubies.length || isAnimating) return;
-      if (resetHistory) {
-        buildCube();
-        moveHistory = [];
-        updateHistoryUI();
-      } else {
-        renderCubeFromNet();
-      }
     }
 
     function getHit(clientX, clientY) {
@@ -1029,18 +1296,20 @@
       return hits.length ? hits[0] : null;
     }
 
-    // Tô ô được chạm: xác định vị trí và pháp tuyến rồi ghi vào netState
     function paintHitSticker(hit) {
       const mesh = hit.object;
       const n = NORMALS[hit.face.materialIndex];
       const p = [Math.round(mesh.position.x), Math.round(mesh.position.y), Math.round(mesh.position.z)];
       if (p[0] * n[0] + p[1] * n[1] + p[2] * n[2] !== 1) return;
-      const fObj = FACES.find(f => f.key === selectedColorKey);
-      if (!fObj) return;
       const [fk, idx] = locate(p, n);
+      if (idx === 4) {
+        statusEl.textContent = 'Ô tâm là màu cố định của mặt, không tô được';
+        return;
+      }
       netState[fk][idx] = selectedColorKey;
       renderCubeFromNet();
       refreshNetUI();
+      if (solvePlan.length) rebuildSolutionPlan([], 'Khối đã đổi màu, bấm "Tính lời giải" lại');
     }
 
     function onPointerDown(e) {
@@ -1119,6 +1388,7 @@
     }
 
     function getMoveSpec(token) {
+      if (typeof token !== 'string' || !token) return null;
       const face = token[0], mod = token.slice(1);
       let axis = 'x', layer = 1, dir = -1;
       switch (face) {
@@ -1135,12 +1405,27 @@
       }
       let turns = 1;
       if (mod === "'") dir *= -1;
-      if (mod === '2') turns = 2;
+      else if (mod === '2') turns = 2;
+      else if (mod !== '') return null;
       return { axis, layer, angle: dir * (Math.PI / 2) * turns };
     }
 
     function processQueue() {
-      if (isAnimating || !queue.length || !cubeGroup) return;
+      if (isAnimating || !queue.length) return;
+
+      if (!cubeGroup) {
+        while (queue.length) {
+          const it = queue.shift();
+          const sp = getMoveSpec(it.token);
+          if (!sp) continue;
+          applyMoveToNet(sp);
+          if (it.record) { moveHistory.push(it.token); if (moveHistory.length > 60) moveHistory = moveHistory.slice(-60); }
+        }
+        updateHistoryUI();
+        refreshNetUI();
+        return;
+      }
+
       const item = queue.shift();
       const spec = getMoveSpec(item.token);
       if (!spec) { processQueue(); return; }
@@ -1150,7 +1435,7 @@
         moveHistory.push(item.token);
         if (moveHistory.length > 60) moveHistory = moveHistory.slice(-60);
         updateHistoryUI();
-        rebuildSolutionPlan();
+        rebuildSolutionPlan([], 'Khối đã đổi, bấm "Tính lời giải" lại');
       }
       const pivot = new THREE.Group();
       cubeGroup.add(pivot);
@@ -1161,40 +1446,36 @@
       function step(now) {
         const t = Math.min(1, (now - start) / duration);
         pivot.rotation[spec.axis] = spec.angle * (1 - Math.pow(1 - t, 3));
-        if (t < 1) requestAnimationFrame(step);
-        else {
-          pivot.rotation[spec.axis] = spec.angle;
-          pivot.updateMatrixWorld(true);
-          selected.forEach(c => {
-            cubeGroup.attach(c);
-            c.position.set(Math.round(c.position.x), Math.round(c.position.y), Math.round(c.position.z));
-          });
-          cubeGroup.remove(pivot);
-          // Cập nhật lưới 54 ô theo nước vừa xoay, rồi vẽ lại khối từ lưới
-          applyMoveToNet(spec);
-          renderCubeFromNet();
-          refreshNetUI();
-          isAnimating = false;
-          statusEl.textContent = queue.length ? 'Đang chạy chuỗi...' : 'Sẵn sàng';
-          processQueue();
-        }
+        if (t < 1) { requestAnimationFrame(step); return; }
+        pivot.rotation[spec.axis] = spec.angle;
+        pivot.updateMatrixWorld(true);
+        selected.forEach(c => {
+          cubeGroup.attach(c);
+          c.position.set(Math.round(c.position.x), Math.round(c.position.y), Math.round(c.position.z));
+        });
+        cubeGroup.remove(pivot);
+        applyMoveToNet(spec);
+        renderCubeFromNet();
+        refreshNetUI();
+        isAnimating = false;
+        statusEl.textContent = queue.length ? 'Đang chạy chuỗi...' : 'Sẵn sàng';
+        processQueue();
       }
       requestAnimationFrame(step);
     }
 
-    window.queueSequence = function(seq, record = true, isSolveStep = false) {
-      const tokens = seq.trim().split(/\s+/).filter(t => ['R','L','U','D','F','B','M','E','S'].includes(t[0]));
+    window.queueSequence = function (seq, record = true, isSolveStep = false) {
+      const tokens = tokenize(seq).filter(t => getMoveSpec(t));
       tokens.forEach(token => queue.push({ token, record: record && !isSolveStep }));
       processQueue();
     };
 
-    document.getElementById('btnApplyNetTo3D').onclick = () => { validateNet(); applyNetTo3D(true); statusEl.textContent = 'Đã đồng bộ 54 ô lên khối 3D'; };
-    document.getElementById('btnFillSolved').onclick = () => { resetNetState(); refreshNetUI(); applyNetTo3D(true); };
     document.getElementById('btnReset').onclick = () => {
       stopAutoPlay();
       if (isAnimating) return;
       queue.length = 0;
-      resetNetState();
+      netState = solvedNet();
+      selectedColorKey = 'U';
       camCapturedFaces.clear();
       Object.keys(camSavedPhotos).forEach(k => delete camSavedPhotos[k]);
       Object.keys(camReviewMatrix).forEach(k => delete camReviewMatrix[k]);
@@ -1207,12 +1488,15 @@
       renderCamFacePills();
       renderSavedThumbs();
       resetStability();
-      refreshNetUI();
       buildCube();
-      moveHistory = []; updateHistoryUI(); rebuildSolutionPlan([]);
+      refreshNetUI();
+      moveHistory = [];
+      updateHistoryUI();
+      rebuildSolutionPlan([], '');
       focusFace('U');
       statusEl.textContent = 'Đã đặt lại khối chuẩn';
     };
+
     document.getElementById('btnScramble').onclick = () => {
       stopAutoPlay();
       if (isAnimating) return;
@@ -1221,93 +1505,9 @@
       window.queueSequence(seq.join(' '), true);
     };
 
-    // ===== Giải bằng CubeJS (Kociemba) =====
-    const FACE_ORDER = ['U', 'R', 'F', 'D', 'L', 'B'];
-    function getNetString54() { return FACE_ORDER.map(k => (netState[k] || Array(9).fill(k)).join('')).join(''); }
-    function isSolved54(state) {
-      for (let f = 0; f < 6; f++) {
-        const c = state[f * 9 + 4];
-        for (let i = 0; i < 9; i++) if (state[f * 9 + i] !== c) return false;
-      }
-      return true;
-    }
-
-    function solveFrom54AndGuide() {
-      dragState = null;
-      isAnimating = false;
-      stopAutoPlay();
-      const msgBox = document.getElementById('computedSolverMsg');
-      activateTab('solver');
-      if (!validateNet()) {
-        msgBox.style.display = 'block';
-        msgBox.className = 'validation-msg err';
-        msgBox.textContent = 'Hãy kiểm tra lại 54 ô màu (mỗi màu cần đủ đúng 9 ô) trước khi giải.';
-        return;
-      }
-      const s54 = getNetString54();
-      if (isSolved54(s54)) {
-        msgBox.style.display = 'none';
-        rebuildSolutionPlan([], 'Khối đã ở trạng thái hoàn chỉnh');
-        return;
-      }
-      if (moveHistory.length > 0) {
-        rebuildSolutionPlan();
-        msgBox.style.display = 'block';
-        msgBox.className = 'validation-msg ok';
-        msgBox.textContent = 'Đã tạo hướng dẫn giải ngược từ lịch sử xoay (' + solvePlan.length + ' bước).';
-        return;
-      }
-      if (window.Cube && typeof window.Cube.fromString === 'function') {
-        msgBox.style.display = 'block';
-        msgBox.className = 'validation-msg ok';
-        msgBox.textContent = 'Đang tính lời giải Kociemba...';
-        setTimeout(() => {
-          try {
-            if (typeof window.Cube.initSolver === 'function' && !window.__cubeSolverReady) {
-              window.Cube.initSolver();
-              window.__cubeSolverReady = true;
-            }
-            const sol = window.Cube.fromString(s54).solve();
-            if (typeof sol === 'string' && sol.trim()) {
-              const moves = sol.trim().split(/\s+/);
-              rebuildSolutionPlan(moves, `Lời giải Kociemba (${moves.length} bước)`);
-              msgBox.className = 'validation-msg ok';
-              msgBox.textContent = 'Đã tính xong lời giải từ 54 ô màu. Bấm "Bước tiếp ▶" hoặc "Phát tự động" để xem hướng dẫn.';
-              return;
-            }
-          } catch (e) { /* rơi xuống thông báo lỗi bên dưới */ }
-          msgBox.className = 'validation-msg err';
-          msgBox.textContent = 'Trạng thái màu chưa khớp cấu trúc Rubik hợp lệ hoặc thiếu CubeJS. Bạn vẫn có thể dán chuỗi giải ở tab Nhập màu.';
-        }, 20);
-        return;
-      }
-      msgBox.style.display = 'block';
-      msgBox.className = 'validation-msg err';
-      msgBox.textContent = 'Không thể giải từ trạng thái này (thiếu CubeJS). Bạn có thể dán chuỗi giải ở tab Nhập màu.';
-    }
-
-    document.getElementById('btnSolveFrom54').onclick = solveFrom54AndGuide;
-    document.getElementById('btnHeaderSolve').onclick = () => {
-      if (moveHistory.length > 0 && isSolved54(getNetString54())) {
-        activateTab('solver');
-        rebuildSolutionPlan();
-      } else {
-        solveFrom54AndGuide();
-      }
-    };
-    document.getElementById('btnLoadExternalPlan').onclick = () => {
-      const val = (document.getElementById('externalMovesInput').value || '').replace(/,/g, ' ').trim();
-      if (!val) return;
-      const moves = val.split(/\s+/).filter(t => ['R','L','U','D','F','B','M','E','S'].includes(t[0]));
-      activateTab('solver');
-      rebuildSolutionPlan(moves, `Chuỗi hướng dẫn (${moves.length} bước)`);
-    };
-    document.getElementById('btnCopyHistory').onclick = () => {
-      const txt = moveHistory.join(' ');
-      if (txt) { navigator.clipboard?.writeText(txt); statusEl.textContent = 'Đã copy lịch sử xoay'; }
-    };
-
-    // ===== Camera & nhận diện màu =====
+    // =====================================================================
+    // 6. Camera & nhận diện màu (bỏ phiếu theo từng ô để tự chụp)
+    // =====================================================================
     const CAM_CAPTURE_ORDER = ['U', 'R', 'F', 'D', 'L', 'B'];
     const FACE_HINT = {
       U: 'Mặt Trắng hướng lên trên',
@@ -1343,13 +1543,11 @@
     let camReviewFaceKey = null;
     let camLastCellDetails = [];
 
-    // Màu tham chiếu chuẩn của 6 mặt (sRGB)
     const CAM_REF_RGB = {
       U: [242, 245, 249], R: [225, 58, 58], F: [34, 185, 94],
       D: [245, 204, 21], L: [242, 118, 28], B: [45, 118, 235]
     };
 
-    // Hệ màu CIE Lab: khoảng cách ΔE khớp cảm nhận màu hơn HSV
     const LIN = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
     function rgbToLab(r, g, b) {
       const R = LIN(r), G = LIN(g), B = LIN(b);
@@ -1364,7 +1562,6 @@
     const REF_LAB = {};
     for (const k of Object.keys(CAM_REF_RGB)) REF_LAB[k] = rgbToLab(...CAM_REF_RGB[k]);
 
-    // Cân bằng trắng theo ô tâm U (luôn trắng)
     let wbGain = [1, 1, 1];
     function updateWhiteBalance(measuredWhite) {
       const t = CAM_REF_RGB.U;
@@ -1374,7 +1571,6 @@
       Math.min(255, r * wbGain[0]), Math.min(255, g * wbGain[1]), Math.min(255, b * wbGain[2])
     ];
 
-    // Phân loại 1 ô, kèm độ tin cậy (tỉ số khoảng cách tới màu gần thứ hai / gần nhất)
     function classifySticker(rgb) {
       const lab = rgbToLab(...applyWB(...rgb));
       let best = null, d1 = Infinity, d2 = Infinity;
@@ -1386,7 +1582,6 @@
       return { key: best, conf: d2 / Math.max(d1, 1e-3) };
     }
 
-    // Đọc 9 ô bằng median vùng lõi, bỏ viền và khe đen
     const median = a => { a.sort((x, y) => x - y); return a[a.length >> 1]; };
     function readGrid(ctx, gx, gy, cw, ch) {
       const cells = [];
@@ -1395,7 +1590,7 @@
         const d = ctx.getImageData(sx, sy, Math.floor(cw * 0.5), Math.floor(ch * 0.5)).data;
         const R = [], G = [], B = [];
         for (let i = 0; i < d.length; i += 4) {
-          if (d[i] + d[i + 1] + d[i + 2] < 120) continue; // bỏ khe đen và bóng tối
+          if (d[i] + d[i + 1] + d[i + 2] < 120) continue;
           R.push(d[i]); G.push(d[i + 1]); B.push(d[i + 2]);
         }
         if (R.length < 10) { cells.push({ key: null, conf: 0, rgb: null }); continue; }
@@ -1405,7 +1600,6 @@
       return cells;
     }
 
-    // Đọc lưới 3x3 từ khung hình; giữ kiểu trả về để các hàm khác vẫn chạy
     function sampleSourceGrid(source) {
       const w = 300, h = 225;
       camWorkCanvas.width = w; camWorkCanvas.height = h;
@@ -1421,24 +1615,40 @@
       return cells.map(c => c.key || 'U');
     }
 
-    // Ổn định & kiểm tra tâm
-    const stab = { buf: [], need: 6 };
+    const stab = { hist: [], need: 8, agree: 0.75 };
     function resetStability() {
-      stab.buf = [];
+      stab.hist = [];
       document.getElementById('stabFill').style.width = '0%';
     }
     function stabilityCheck(cells) {
-      const sig = cells.map(c => c.key || '-').join('');
-      stab.buf.push(sig);
-      if (stab.buf.length > stab.need) stab.buf.shift();
-      const same = stab.buf.length === stab.need && stab.buf.every(s => s === sig) && !sig.includes('-');
-      return { stable: same, progress: stab.buf.filter(s => s === sig).length / stab.need };
+      stab.hist.push(cells.map(c => c.key || '-'));
+      if (stab.hist.length > stab.need) stab.hist.shift();
+      const filled = stab.hist.length / stab.need;
+      const voted = [];
+      let good = 0;
+      for (let i = 0; i < 9; i++) {
+        const cnt = {};
+        stab.hist.forEach(f => { cnt[f[i]] = (cnt[f[i]] || 0) + 1; });
+        let best = '-', bc = 0;
+        for (const k in cnt) if (cnt[k] > bc) { bc = cnt[k]; best = k; }
+        const ratio = bc / stab.hist.length;
+        voted.push(best);
+        if (best !== '-' && ratio >= stab.agree) good++;
+      }
+      const progress = filled * (good / 9);
+      return { stable: filled >= 1 && good === 9, progress, voted };
     }
-    function checkCenter(cells, faceKey) {
-      const center = cells[4].key;
-      return center && center !== faceKey
-        ? `⚠ Ô tâm đang là ${center}, không khớp mặt ${faceKey}. Kiểm tra lại hướng cầm khối.`
+
+    function checkCenterKey(key, faceKey) {
+      if (!key || key === '-') return null;
+      return key !== faceKey
+        ? `⚠ Ô tâm đang là ${key}, không khớp mặt ${faceKey}. Kiểm tra lại hướng cầm khối.`
         : null;
+    }
+
+    function finishCapture(det, source) {
+      const snapUrl = captureSnapshotDataUrl(source);
+      applyDetectedFaceWithConfirm(det, snapUrl);
     }
 
     function livePreviewLoop() {
@@ -1446,17 +1656,22 @@
       if (camStream && camVideo.readyState >= 2 && frameCount % 3 === 0) {
         try {
           sampleSourceGrid(camVideo);
-          const { stable, progress } = stabilityCheck(camLastCellDetails);
-          document.getElementById('stabFill').style.width = Math.round(progress * 100) + '%';
+          const r = stabilityCheck(camLastCellDetails);
+          document.getElementById('stabFill').style.width = Math.round(r.progress * 100) + '%';
+          const warn = checkCenterKey(r.voted[4], camTargetFace);
           const autoOn = document.getElementById('autoCapToggle').checked;
-          const warn = checkCenter(camLastCellDetails, camTargetFace);
-          if (warn) camStatus.textContent = warn;
-          else if (stable && autoOn) {
+          if (warn) {
+            camStatus.textContent = warn;
+          } else if (r.stable && autoOn) {
             resetStability();
-            btnCaptureFace.click();
-            return; // luồng chụp đã tự dừng camera
-          } else camStatus.textContent = 'Giữ yên khối để tự chụp...';
-        } catch (e) {}
+            finishCapture(r.voted, camVideo);
+            return;
+          } else if (r.stable) {
+            camStatus.textContent = 'Khối đã đứng yên. Bấm "Chụp và nhận diện mặt" để lưu.';
+          } else {
+            camStatus.textContent = 'Căn 9 ô vào khung rồi giữ yên khối...';
+          }
+        } catch (e) { console.error(e); }
       }
       camRafId = requestAnimationFrame(livePreviewLoop);
     }
@@ -1513,7 +1728,6 @@
       camOverlayGrid.style.display = 'none';
     }
 
-    // Mở camera trực tiếp trong app (live view có lưới 9 ô). Không tự chuyển sang camera hệ thống.
     async function openCameraForCapture() {
       if (camOpening) return;
       camOpening = true;
@@ -1524,7 +1738,6 @@
       camVideo.style.display = 'block';
       camOverlayGrid.style.display = 'grid';
       camStatus.textContent = `Đang mở camera cho mặt ${camTargetFace}...`;
-
       try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           throw new Error('thiết bị hoặc WebView không hỗ trợ camera trực tiếp');
@@ -1541,10 +1754,11 @@
         camStream = stream;
         camVideo.srcObject = stream;
         await camVideo.play();
-        camStatus.textContent = `${FACE_HINT[camTargetFace]}. Căn 9 ô vào khung, giữ yên để tự chụp.`;
+        camStatus.textContent = `${FACE_HINT[camTargetFace]}. Căn 9 ô vào khung rồi giữ yên khối.`;
         livePreviewLoop();
       } catch (err) {
         stopCamera();
+        camPlaceholder.style.display = 'block';
         camStatus.textContent = 'Không mở được camera trong app: ' + (err.message || err.name)
           + '. Kiểm tra quyền camera của ứng dụng rồi bấm lại, hoặc dùng "Dùng camera hệ thống".';
       } finally {
@@ -1579,18 +1793,16 @@
       });
     }
 
-    // Bảng sửa màu: ô không chắc chắn có viền nét đứt; ô tâm không sửa được
     function openReviewMatrix(faceKey, matrix9) {
       camReviewFaceKey = faceKey;
       camReviewMatrix[faceKey] = matrix9.slice(0, 9);
       const stepNum = CAM_CAPTURE_ORDER.indexOf(faceKey) + 1;
-      const fInfo = FACES.find(f => f.key === faceKey);
+      const fInfo = FACE_COLOR[faceKey];
       camReviewTitle.textContent = `Ma trận màu — Bước ${stepNum}/6: ${fInfo ? fInfo.name : faceKey}`;
-
       const unsure = [];
       camMatrixGrid.innerHTML = '';
       camReviewMatrix[faceKey].forEach((colorKey, i) => {
-        const cObj = FACES.find(f => f.key === colorKey) || FACES[0];
+        const cObj = FACE_COLOR[colorKey] || FACES[0];
         const isUnsure = !!(camLastCellDetails[i] && camLastCellDetails[i].uncertain);
         if (isUnsure && i !== 4) unsure.push(i + 1);
         const cell = document.createElement('button');
@@ -1606,7 +1818,6 @@
         };
         camMatrixGrid.appendChild(cell);
       });
-
       camReviewHint.textContent = unsure.length
         ? `Ô cần kiểm tra (viền nét đứt): ${unsure.join(', ')}. Chọn màu trên thanh palette phía trên, rồi bấm ô để sửa.`
         : 'Các ô đều rõ. Kiểm tra lại rồi xác nhận.';
@@ -1633,17 +1844,19 @@
       stopCamera();
       openReviewMatrix(faceKey, detected);
       renderSavedThumbs();
-      camStatus.textContent = `Đã lưu ảnh mặt ${faceKey}. Kiểm tra ma trận màu bên dưới rồi bấm "Xác nhận & lưu mặt này".`;
+      camStatus.textContent = `Đã nhận diện mặt ${faceKey}. Kiểm tra ma trận màu bên dưới rồi bấm "Xác nhận & lưu mặt này".`;
     }
 
     document.getElementById('btnConfirmReviewMatrix').onclick = () => {
       const faceKey = camReviewFaceKey || camTargetFace;
       const matrix9 = (camReviewMatrix[faceKey] || netState[faceKey]).slice(0, 9);
+      matrix9[4] = faceKey;
       netState[faceKey] = matrix9;
       camCapturedFaces.add(faceKey);
-      applyNetTo3D(false);
+      renderCubeFromNet();
       refreshNetUI();
       renderSavedThumbs();
+      rebuildSolutionPlan([], 'Khối đã đổi, bấm "Tính lời giải" lại');
 
       const curIdx = CAM_CAPTURE_ORDER.indexOf(faceKey);
       if (curIdx >= 0 && curIdx < CAM_CAPTURE_ORDER.length - 1) {
@@ -1653,7 +1866,7 @@
         camStatus.textContent = `Đã lưu mặt ${faceKey} (${camCapturedFaces.size}/6). Tiếp theo: mặt ${camTargetFace} (bước ${camCaptureStep + 1}/6).`;
       } else {
         renderCamFacePills();
-        camStatus.textContent = 'Hoàn tất đủ 6/6 mặt (U → R → F → D → L → B). Có thể bấm "Tính lời giải từ 54 ô".';
+        camStatus.textContent = 'Hoàn tất đủ 6/6 mặt (U → R → F → D → L → B). Bấm "Tính lời giải" ở trên cùng.';
       }
     };
 
@@ -1670,9 +1883,10 @@
 
     btnCaptureFace.onclick = async () => {
       if (camStream && camVideo.readyState >= 2) {
-        const det = sampleSourceGrid(camVideo);
-        const snapUrl = captureSnapshotDataUrl(camVideo);
-        applyDetectedFaceWithConfirm(det, snapUrl);
+        const det = stab.hist.length
+          ? stabilityCheck(camLastCellDetails).voted.map(k => (k === '-' ? 'U' : k))
+          : sampleSourceGrid(camVideo);
+        finishCapture(det, camVideo);
       } else {
         await openCameraForCapture();
       }
@@ -1704,13 +1918,24 @@
       await openCameraForCapture();
     };
 
-    buildCamOverlay();
-    renderCamFacePills();
-    renderPalette();
-    renderNet();
-    init3D();
-    focusFace('U');
-    renderSolutionPlan();
+    // =====================================================================
+    // 7. Khởi động (từng phần được bọc để lỗi ở phần này không làm hỏng phần khác)
+    // =====================================================================
+    function safe(fn, label) {
+      try { return fn(); }
+      catch (e) { console.error(label, e); statusEl.textContent = label + ': ' + e.message; return undefined; }
+    }
+    safe(buildCamOverlay, 'Lỗi lớp phủ camera');
+    safe(renderCamFacePills, 'Lỗi danh sách mặt');
+    safe(renderPalette, 'Lỗi bảng màu');
+    safe(validateNet, 'Lỗi kiểm tra lưới');
+    safe(init3D, 'Lỗi khởi tạo 3D');
+    safe(() => focusFace('U'), 'Lỗi xoay mặt');
+    safe(renderSolutionPlan, 'Lỗi hướng dẫn');
+    safe(() => {
+      getSolver().postMessage({ type: 'warm' });
+      setSolverNote('Đang chuẩn bị bộ giải lần đầu (có thể mất vài giây)...', 'ok');
+    }, 'Không khởi tạo được bộ giải');
   </script>
 </body>
 </html>
