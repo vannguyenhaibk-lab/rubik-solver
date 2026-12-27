@@ -1602,6 +1602,7 @@
       B: [45, 118, 235]   // Xanh dương
     };
     const camCalibratedRefs = {}; // Optional per-session color refs from center sticker
+    let camLastCellDetails = [];
 
     function buildCamOverlay() {
       camOverlayGrid.innerHTML = '';
@@ -1720,31 +1721,91 @@
       const gw = w * 0.72, gh = h * 0.72;
       const cw = gw / 3, ch = gh / 3;
       const detected = [];
+      const cellDetails = [];
 
+      // Bước 1: hiệu chuẩn màu tâm mặt (r=1, c=1) bằng median vùng lõi
+      const cx0 = Math.floor(gx + cw + cw * 0.25);
+      const cy0 = Math.floor(gy + ch + ch * 0.25);
+      const crw = Math.max(4, Math.floor(cw * 0.5));
+      const crh = Math.max(4, Math.floor(ch * 0.5));
+      const cData = ctx.getImageData(cx0, cy0, crw, crh).data;
+      const crs = [], cgs = [], cbs = [];
+      for (let i = 0; i < cData.length; i += 4) {
+        crs.push(cData[i]); cgs.push(cData[i + 1]); cbs.push(cData[i + 2]);
+      }
+      if (crs.length) {
+        crs.sort((a, b) => a - b); cgs.sort((a, b) => a - b); cbs.sort((a, b) => a - b);
+        const cmid = Math.floor(crs.length / 2);
+        camCalibratedRefs[camTargetFace] = [crs[cmid], cgs[cmid], cbs[cmid]];
+      }
+
+      // Bước 2: tính diện tích (số pixel có trọng số) của từng màu trong mỗi ô 3x3
+      // Ưu tiên vùng lõi của ô để giảm nhiễu viền đen, nhưng vẫn đếm toàn bộ diện tích ô
+      // để khi góc chụp bị lẹm cạnh bên, màu chiếm diện tích lớn nhất sẽ thắng.
       for (let r = 0; r < 3; r++) {
         for (let c = 0; c < 3; c++) {
-          const x0 = Math.floor(gx + c * cw + cw * 0.28);
-          const y0 = Math.floor(gy + r * ch + ch * 0.28);
-          const rw = Math.max(4, Math.floor(cw * 0.44));
-          const rh = Math.max(4, Math.floor(ch * 0.44));
+          const x0 = Math.max(0, Math.floor(gx + c * cw + cw * 0.08));
+          const y0 = Math.max(0, Math.floor(gy + r * ch + ch * 0.08));
+          const rw = Math.max(6, Math.floor(cw * 0.84));
+          const rh = Math.max(6, Math.floor(ch * 0.84));
           const data = ctx.getImageData(x0, y0, rw, rh).data;
-          const rs = [], gs = [], bs = [];
-          for (let i = 0; i < data.length; i += 4) {
-            rs.push(data[i]); gs.push(data[i + 1]); bs.push(data[i + 2]);
+
+          const areaByColor = { U: 0, R: 0, F: 0, D: 0, L: 0, B: 0 };
+          const rgbSumByColor = {
+            U: [0, 0, 0, 0], R: [0, 0, 0, 0], F: [0, 0, 0, 0],
+            D: [0, 0, 0, 0], L: [0, 0, 0, 0], B: [0, 0, 0, 0]
+          };
+
+          const step = 2; // lấy mẫu đều ~1/4 diện tích nhưng giữ tỷ lệ diện tích chính xác
+          for (let py = 0; py < rh; py += step) {
+            const ny = (py + 0.5) / rh - 0.5;
+            for (let px = 0; px < rw; px += step) {
+              const nx = (px + 0.5) / rw - 0.5;
+              const idx = (py * rw + px) * 4;
+              const pr = data[idx], pg = data[idx + 1], pb = data[idx + 2];
+
+              // Bỏ qua viền đen/khung tối của rãnh Rubik
+              const maxRGB = Math.max(pr, pg, pb);
+              if (maxRGB < 38) continue;
+
+              // Trọng số lõi cao hơn nhẹ để chống lẹm góc, đồng thời vẫn phản ánh diện tích thực
+              const dist = Math.hypot(nx, ny);
+              const weight = dist < 0.36 ? 1.35 : (dist < 0.58 ? 1.0 : 0.75);
+
+              const key = classifyRubikRGB(pr, pg, pb);
+              areaByColor[key] += weight;
+              rgbSumByColor[key][0] += pr;
+              rgbSumByColor[key][1] += pg;
+              rgbSumByColor[key][2] += pb;
+              rgbSumByColor[key][3] += 1;
+            }
           }
-          rs.sort((a, b) => a - b); gs.sort((a, b) => a - b); bs.sort((a, b) => a - b);
-          const mid = Math.floor(rs.length / 2);
-          const avgR = rs[mid], avgG = gs[mid], avgB = bs[mid];
-          if (r === 1 && c === 1) {
-            camCalibratedRefs[camTargetFace] = [avgR, avgG, avgB];
+
+          let bestKey = 'U';
+          let bestArea = -1;
+          let totalArea = 0;
+          for (const k of CAM_CAPTURE_ORDER) {
+            const a = areaByColor[k] || 0;
+            totalArea += a;
+            if (a > bestArea) {
+              bestArea = a;
+              bestKey = k;
+            }
           }
-          const key = classifyRubikRGB(avgR, avgG, avgB);
-          detected.push(key);
+
+          const sharePct = totalArea > 0 ? Math.round((bestArea / totalArea) * 100) : 100;
+          detected.push(bestKey);
+          cellDetails.push({ key: bestKey, sharePct, areaByColor });
+
           const dot = document.getElementById('camDot' + (r * 3 + c));
-          const fObj = FACES.find(f => f.key === key) || FACES[0];
-          if (dot) dot.style.background = fObj.color;
+          const fObj = FACES.find(f => f.key === bestKey) || FACES[0];
+          if (dot) {
+            dot.style.background = fObj.color;
+            dot.title = `Ô ${r * 3 + c + 1}: ${fObj.short} (~${sharePct}% diện tích)`;
+          }
         }
       }
+      camLastCellDetails = cellDetails;
       return detected;
     }
 
@@ -1856,8 +1917,10 @@
         cell.type = 'button';
         cell.className = 'cam-matrix-cell';
         cell.style.background = cObj.color;
-        cell.title = `Ô ${i + 1}: ${cObj.short} (${cObj.key}) — bấm để đổi màu`;
-        cell.innerHTML = `<span class="m-key">${cObj.key}</span><span class="m-name">${cObj.short}</span>`;
+        const detInfo = camLastCellDetails[i];
+        const pctText = detInfo ? ` · ${detInfo.sharePct}%` : '';
+        cell.title = `Ô ${i + 1}: ${cObj.short} (${cObj.key})${pctText} — bấm để đổi màu`;
+        cell.innerHTML = `<span class="m-key">${cObj.key}</span><span class="m-name">${cObj.short}${pctText}</span>`;
         cell.onclick = () => {
           const nextKey = selectedColorKey && selectedColorKey !== camReviewMatrix[faceKey][i]
             ? selectedColorKey
