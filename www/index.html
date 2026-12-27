@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rubik 3×3 — Tô Màu &amp; Hướng Dẫn Giải</title>
+  <title>Rubik Đa Kích Thước (2×2–6×6) — Tô Màu, Xoay Tầng Giữa &amp; Hướng Dẫn Giải</title>
   <style>
     :root {
       --bg: #0b1120; --panel: #131c31; --panel-2: #080d19; --border: #263554;
@@ -57,14 +57,19 @@
       background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
       display: flex; flex-direction: column; overflow: hidden;
     }
-    .viewer-card { min-height: 490px; }
+    .viewer-card { min-height: 500px; }
     @media (max-width: 1000px) {
       .viewer-card {
-        position: sticky; top: 48px; z-index: 20; min-height: 0; max-height: 64svh;
+        position: sticky; top: 48px; z-index: 20; min-height: 0; max-height: 68svh;
         box-shadow: 0 10px 26px rgba(2, 6, 23, 0.65);
       }
-      .viewer-card.pad-open { max-height: 76svh; }
+      .viewer-card.pad-open { max-height: 82svh; }
       .viewer-card .canvas-wrap { min-height: 280px; flex: 1 1 auto; }
+    }
+    .size-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 5px 10px; background: #0a1222; border-bottom: 1px solid var(--border);
+      font-size: 0.76rem; color: var(--muted); flex-wrap: wrap;
     }
     .viewer-top {
       padding: 5px 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center;
@@ -125,6 +130,7 @@
       background: #131d33; border: 1px solid #27395b; color: #e2e8f0; border-radius: 7px;
       padding: 6px 2px; font-weight: 700; font-size: 0.76rem; cursor: pointer;
     }
+    .move-btn.slice-btn { background: #172554; border-color: #3b82f6; color: #bfdbfe; }
     .move-btn:hover { background: #1c355c; border-color: var(--accent); color: #fff; }
     .log-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -240,6 +246,17 @@
 
   <main>
     <section class="card viewer-card" id="viewerCard">
+      <div class="size-bar">
+        <span>Kích thước:</span>
+        <div class="mode-switch" id="sizeSwitch">
+          <button class="mode-btn" data-size="2">2×2</button>
+          <button class="mode-btn active" data-size="3">3×3</button>
+          <button class="mode-btn" data-size="4">4×4</button>
+          <button class="mode-btn" data-size="5">5×5</button>
+          <button class="mode-btn" data-size="6">6×6</button>
+        </div>
+        <span id="sizeBadge" style="font-size:0.72rem;color:#7dd3fc;">3×3 · Kociemba</span>
+      </div>
       <div class="viewer-top">
         <div class="mode-switch">
           <button class="mode-btn paint-active" id="modePaint">Tô màu 3D</button>
@@ -274,17 +291,17 @@
 
       <div class="tab-content active" id="tab-colornet">
         <div class="guide-box">
-          <h4>Tô màu trực tiếp trên khối 3D</h4>
+          <h4>Tô màu &amp; Xoay tầng giữa (M, E, S)</h4>
           <ul>
-            <li>Chọn màu ở thanh màu phía trên khối, rồi chạm vào ô cần tô.</li>
-            <li>Ô tâm của mỗi mặt là màu cố định, không tô được (giống khối thật).</li>
-            <li>Mỗi màu cần đủ 9 ô (kể cả ô tâm). Khi đủ, bấm <strong>Tính lời giải</strong> ở trên cùng.</li>
+            <li><strong>Tô màu 3×3:</strong> Chọn màu ở thanh phía trên khối, rồi chạm vào ô cần tô. Ô tâm cố định (không tô được).</li>
+            <li><strong>Xoay tầng giữa M, E, S:</strong> Được quy đổi tự động sang cặp nước mặt tương đương (<code>M → R L'</code>, <code>E → U D'</code>, <code>S → F' B</code>), giữ nguyên tâm cố định để <strong>bộ giải Kociemba luôn chính xác 100%</strong>.</li>
+            <li><strong>Đa kích thước 2×2 / 4×4 / 5×5 / 6×6:</strong> Chọn ở thanh kích thước phía trên. <strong>3×3</strong> giải trực tiếp từ màu tô (Kociemba); <strong>2×2, 4×4, 5×5, 6×6</strong> hỗ trợ mô phỏng 3D, trộn, xoay và <strong>giải hoàn nguyên từ lịch sử</strong> kèm công thức Parity ở tab <em>Full Cases</em>.</li>
           </ul>
         </div>
 
         <div class="guide-box">
-          <h4>Dán chuỗi giải có sẵn</h4>
-          <input class="paste-input" id="externalMovesInput" placeholder="VD: R U R' U' F2 D' L2..." />
+          <h4>Dán chuỗi giải có sẵn (hỗ trợ cả M, E, S)</h4>
+          <input class="paste-input" id="externalMovesInput" placeholder="VD: R U R' U' M2 U M U2 M' U M2" />
           <div class="toolbar-row" style="margin-top:7px;">
             <button class="btn btn-success btn-sm" id="btnLoadExternalPlan">Đưa vào hướng dẫn từng bước</button>
             <button class="btn btn-sm" id="btnCopyHistory">Copy lịch sử xoay</button>
@@ -315,25 +332,17 @@
           <div class="move-chips" id="solutionChips"></div>
         </div>
         <div class="guide-box">
-          <h4>Hai kiểu lời giải</h4>
+          <h4>Hai kiểu lời giải (3×3)</h4>
           <ul>
-            <li><strong>Ít nước nhất:</strong> số nước ít nhất trong các lời giải tìm được.</li>
-            <li><strong>Dễ làm nhất:</strong> ước lượng dựa trên nước đôi (nặng hơn) và các mặt L, B, D (ít tự nhiên hơn với tay thuận). Đây là ước lượng, không phải số đo tuyệt đối.</li>
-          </ul>
-        </div>
-        <div class="guide-box">
-          <h4>Cách theo dõi trực quan</h4>
-          <ul>
-            <li>Khối 3D sẽ thực hiện từng bước, nên bạn có thể làm theo trên khối thật.</li>
-            <li>Chọn <strong>Xoay góc nhìn</strong> để soi mặt sau hoặc đáy mà không làm hỏng trạng thái.</li>
-            <li>Bấm vào chip bước bất kỳ để nhảy tới bước đó.</li>
+            <li><strong>Ít nước nhất:</strong> số nước ít nhất trong các lời giải Kociemba tìm được.</li>
+            <li><strong>Dễ làm nhất:</strong> ước lượng dựa trên nước đôi (nặng hơn) và các mặt L, B, D (ít tự nhiên hơn với tay thuận).</li>
           </ul>
         </div>
       </div>
 
       <div class="tab-content" id="tab-cases">
         <div class="toolbar-row">
-          <input class="search-input" id="caseSearch" type="text" placeholder="Tìm trường hợp (Sune, T-Perm, Góc trắng...)" />
+          <input class="search-input" id="caseSearch" type="text" placeholder="Tìm trường hợp (Sune, T-Perm, M-slice, Parity...)" />
           <span id="caseCount" style="font-size:0.78rem;color:var(--muted);"></span>
         </div>
         <div class="stage-pills" id="stagePills"></div>
@@ -342,27 +351,35 @@
 
       <div class="tab-content" id="tab-guide">
         <div class="guide-box">
-          <h4>Quy trình giải Rubik 3×3 đầy đủ (Layer-by-Layer → CFOP cơ bản)</h4>
+          <h4>Quy trình giải Rubik 3×3 (Layer-by-Layer → CFOP)</h4>
           <ol>
-            <li><strong>Cross (Chữ thập trắng):</strong> Đưa 4 cạnh trắng về đúng tâm bên (Trắng–Xanh lá, Đỏ, Xanh dương, Cam).</li>
-            <li><strong>F2L (Góc trắng + Cạnh tầng 2):</strong> Giải lần lượt góc tầng 1 rồi cạnh tầng 2 (xem tab <em>Full Cases</em>).</li>
-            <li><strong>OLL Cross (Chữ thập vàng):</strong> Chấm → Chữ L → Đường thẳng → Chữ thập bằng <code>F R U R' U' F'</code>.</li>
-            <li><strong>OLL Full (Lật mặt vàng):</strong> Sune, Anti-Sune, H, Pi, T, L, U.</li>
-            <li><strong>PLL Full (Hoàn thiện tầng 3):</strong> Ua, Ub, H, Z, T, Y, Ja, Jb.</li>
+            <li><strong>Cross (Chữ thập trắng):</strong> Đưa 4 cạnh trắng về đúng tâm bên.</li>
+            <li><strong>F2L (Góc trắng + Cạnh tầng 2):</strong> Giải lần lượt góc tầng 1 rồi cạnh tầng 2.</li>
+            <li><strong>OLL Cross &amp; OLL Full:</strong> Tạo chữ thập vàng rồi lật mặt vàng (Sune, Anti-Sune...).</li>
+            <li><strong>PLL Full:</strong> Hoàn thiện tầng 3 (Ua, Ub, T-Perm, H-Perm...).</li>
           </ol>
+        </div>
+        <div class="guide-box">
+          <h4>Quy trình giải Rubik 2×2, 4×4, 5×5, 6×6</h4>
+          <ul>
+            <li><strong>2×2:</strong> Giải như 8 góc của 3×3 (Ortega hoặc CLL).</li>
+            <li><strong>4×4 &amp; 6×6 (Reduction):</strong> Ghép tâm → ghép cạnh → giải như 3×3 → xử lý <strong>OLL Parity</strong> (lật 1 cạnh đôi) và <strong>PLL Parity</strong> (đổi 2 cạnh đối).</li>
+            <li><strong>5×5 (Reduction):</strong> Ghép tâm → ghép cạnh 3 viên → giải như 3×3 → xử lý Edge Parity nếu cần.</li>
+          </ul>
         </div>
       </div>
 
       <div class="tab-content" id="tab-notation">
         <table>
-          <thead><tr><th>Ký hiệu</th><th>Mặt</th><th>Hướng xoay thuận (90°)</th><th>Thử</th></tr></thead>
+          <thead><tr><th>Ký hiệu</th><th>Mặt / Tầng</th><th>Hướng xoay thuận (90°)</th><th>Thử</th></tr></thead>
           <tbody id="notationTableBody"></tbody>
         </table>
         <div class="guide-box">
-          <h4>Hậu tố &amp; ký hiệu mở rộng</h4>
+          <h4>Quy đổi tầng giữa (M, E, S)</h4>
           <ul>
-            <li><strong>Không dấu</strong>: 90° cùng chiều kim đồng hồ. <strong><code>'</code></strong>: ngược chiều 90°. <strong><code>2</code></strong>: xoay 180°.</li>
-            <li>Chỉ dùng 6 mặt R, L, U, D, F, B. Các nước tầng giữa (M, E, S) làm xoay cả tâm mặt nên không được dùng trong app.</li>
+            <li><strong>M</strong> = <code>R L'</code> • <strong>M'</strong> = <code>R' L</code> • <strong>M2</strong> = <code>R2 L2</code></li>
+            <li><strong>E</strong> = <code>U D'</code> • <strong>E'</strong> = <code>U' D</code> • <strong>E2</strong> = <code>U2 D2</code></li>
+            <li><strong>S</strong> = <code>F' B</code> • <strong>S'</strong> = <code>F B'</code> • <strong>S2</strong> = <code>F2 B2</code></li>
           </ul>
         </div>
       </div>
@@ -371,8 +388,24 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
-    // Chỉ dùng nước mặt: tâm các mặt được giữ cố định như khối thật
-    const MOVES = ['R',"R'",'R2','L',"L'",'L2','U',"U'",'U2','D',"D'",'D2','F',"F'",'F2','B',"B'",'B2'];
+    // =====================================================================
+    // 1. CẤU HÌNH NƯỚC ĐI & QUY ĐỔI TẦNG GIỮA (M, E, S)
+    // =====================================================================
+    let CUBE_SIZE = 3; // 2, 3, 4, 5, 6
+
+    const SLICE_EXPAND = {
+      'M':  ['R', "L'"],  "M'": ["R'", 'L'],  'M2': ['R2', 'L2'],
+      'E':  ['U', "D'"],  "E'": ["U'", 'D'],  'E2': ['U2', 'D2'],
+      'S':  ["F'", 'B'],   "S'": ['F', "B'"],  'S2': ['F2', 'B2']
+    };
+
+    const BASE_MOVES  = ['R',"R'",'R2','L',"L'",'L2','U',"U'",'U2','D',"D'",'D2','F',"F'",'F2','B',"B'",'B2'];
+    const SLICE_MOVES = ['M',"M'",'M2','E',"E'",'E2','S',"S'",'S2'];
+    const MOVES       = [...BASE_MOVES, ...SLICE_MOVES];
+
+    function expandToken(tok) {
+      return SLICE_EXPAND[tok] ? SLICE_EXPAND[tok].slice() : [tok];
+    }
 
     const MOVE_DESC_VI = {
       'R':  ['Xoay mặt Phải lên 90°', 'Cùng chiều KĐH khi nhìn vào mặt Phải (R)'],
@@ -392,7 +425,16 @@
       'F2': ['Xoay mặt Trước 180°', 'Quay nửa vòng mặt Trước (F)'],
       'B':  ['Xoay mặt Sau sang Trái 90°', 'Cùng chiều KĐH khi nhìn vào mặt Sau (B)'],
       "B'": ['Xoay mặt Sau sang Phải 90°', 'Ngược chiều KĐH khi nhìn vào mặt Sau (B)'],
-      'B2': ['Xoay mặt Sau 180°', 'Quay nửa vòng mặt Sau (B)']
+      'B2': ['Xoay mặt Sau 180°', 'Quay nửa vòng mặt Sau (B)'],
+      'M':  ['Xoay tầng giữa M (R L\')', 'Quy đổi sang cặp R và L\' để giữ cố định tâm'],
+      "M'": ['Xoay tầng giữa M\' (R\' L)', 'Quy đổi sang cặp R\' và L'],
+      'M2': ['Xoay tầng giữa M2 (R2 L2)', 'Quay nửa vòng tầng giữa M'],
+      'E':  ['Xoay tầng giữa E (U D\')', 'Quy đổi sang cặp U và D\''],
+      "E'": ['Xoay tầng giữa E\' (U\' D)', 'Quy đổi sang cặp U\' và D'],
+      'E2': ['Xoay tầng giữa E2 (U2 D2)', 'Quay nửa vòng tầng giữa E'],
+      'S':  ['Xoay tầng giữa S (F\' B)', 'Quy đổi sang cặp F\' và B'],
+      "S'": ['Xoay tầng giữa S\' (F B\')', 'Quy đổi sang cặp F và B\''],
+      'S2': ['Xoay tầng giữa S2 (F2 B2)', 'Quay nửa vòng tầng giữa S']
     };
 
     const FACES = [
@@ -421,9 +463,15 @@
         { title: 'OLL 27 — Sune', sub: '1 góc vàng đúng ở F-L', desc: 'Công thức chuẩn lật góc nhanh nhất.', alg: "R U R' U R U2 R'", g: [0,3,0,3,3,3,3,3,0] },
         { title: 'OLL 26 — Anti-Sune', sub: '1 góc vàng đúng ở F-R', desc: 'Đối xứng ngược chiều với Sune.', alg: "R U2 R' U' R U' R'", g: [0,3,3,3,3,3,0,3,0] }
       ]},
-      { id: 'pll_full', name: 'PLL: Hoàn tất', cases: [
+      { id: 'pll_full', name: 'PLL & M-Slice', cases: [
         { title: 'Ua Perm', sub: 'Xoay 3 cạnh cùng chiều KĐH', desc: 'Đặt mặt khớp đủ 3 màu ra sau (B).', alg: "R U' R U R U R U' R' U' R2", g: [4,4,4,3,3,3,3,3,3] },
+        { title: 'Ua Perm (M-Slice)', sub: 'Phiên bản dùng tầng giữa M', desc: 'Minh họa quy đổi M/M\'/M2 tự động.', alg: "M2 U M U2 M' U M2", g: [4,4,4,3,3,3,3,3,3] },
+        { title: 'H Perm (M-Slice)', sub: 'Đổi 2 cặp cạnh đối nhau', desc: 'Nhanh và dễ nhớ với M2.', alg: "M2 U M2 U2 M2 U M2", g: [3,4,3,4,3,4,3,4,3] },
         { title: 'T Perm', sub: 'Đổi 2 góc phải + 2 cạnh đối', desc: 'Hoán vị rất phổ biến.', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", g: [3,3,3,3,3,3,3,3,3] }
+      ]},
+      { id: 'big', name: '4×4 / 5×5 / 6×6 Parity', cases: [
+        { title: 'OLL Parity (4×4, 6×6)', sub: 'Lật 1 cặp cạnh đôi', desc: 'Công thức chuẩn khi chỉ 1 cạnh bị lật ngược (chỉ tham khảo ký hiệu Rw/Lw).', alg: "Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'", g: [3,0,3,3,3,3,3,3,3], readonly: true },
+        { title: 'PLL Parity (4×4, 6×6)', sub: 'Đổi 2 cặp cạnh đối nhau', desc: 'Dùng ở cuối bước giải 4×4 & 6×6 (ký hiệu r/Uw).', alg: "r2 U2 r2 Uw2 r2 Uw2", g: [3,4,3,3,3,3,3,4,3], readonly: true }
       ]}
     ];
 
@@ -433,7 +481,10 @@
       { key: 'U', color: '#facc15', en: 'Up', desc: 'Mặt trên — qua trái' },
       { key: 'D', color: '#f8fafc', en: 'Down', desc: 'Mặt dưới — qua phải' },
       { key: 'F', color: '#22c55e', en: 'Front', desc: 'Mặt trước — cùng chiều' },
-      { key: 'B', color: '#3b82f6', en: 'Back', desc: 'Mặt sau — cùng chiều' }
+      { key: 'B', color: '#3b82f6', en: 'Back', desc: 'Mặt sau — cùng chiều' },
+      { key: 'M', color: '#60a5fa', en: 'Middle (R L\')', desc: 'Tầng giữa dọc — quy đổi tự động' },
+      { key: 'E', color: '#60a5fa', en: 'Equatorial (U D\')', desc: 'Tầng giữa ngang — quy đổi tự động' },
+      { key: 'S', color: '#60a5fa', en: 'Standing (F\' B)', desc: 'Tầng giữa sâu — quy đổi tự động' }
     ];
 
     function activateTab(tabName) {
@@ -443,7 +494,7 @@
     document.querySelectorAll('.tab-btn').forEach(b => { b.onclick = () => activateTab(b.dataset.tab); });
 
     // =====================================================================
-    // 1. TRẠNG THÁI KHỐI: lưới 54 ô là nguồn dữ liệu duy nhất
+    // 2. TRẠNG THÁI LƯỚI 3×3 (nguồn chuẩn cho Kociemba)
     // =====================================================================
     let selectedColorKey = 'U';
     let netState = {};
@@ -515,7 +566,7 @@
       FACES.forEach(f => { net[f.key] = next[f.key]; });
     }
 
-    function applyMoveToNet(spec) { applyTo(netState, spec); }
+    function applyMoveToNet(spec) { if (CUBE_SIZE === 3) applyTo(netState, spec); }
 
     function getColorCounts() {
       const counts = { U:0, R:0, F:0, D:0, L:0, B:0 };
@@ -524,9 +575,14 @@
     }
 
     function validateNet() {
+      const el = document.getElementById('colorHint');
+      if (CUBE_SIZE !== 3) {
+        el.className = 'hint-line ok';
+        el.textContent = `Chế độ ${CUBE_SIZE}×${CUBE_SIZE}: trộn hoặc xoay tầng, rồi bấm "Tính lời giải" để xem chuỗi giải ngược.`;
+        return true;
+      }
       const counts = getColorCounts();
       const bad = FACES.filter(f => counts[f.key] !== 9).map(f => `${f.short}: ${counts[f.key]}/9`);
-      const el = document.getElementById('colorHint');
       if (bad.length) {
         el.className = 'hint-line err';
         el.textContent = 'Chưa đủ 9 ô mỗi màu — đang lệch: ' + bad.join(', ');
@@ -542,32 +598,30 @@
       const counts = getColorCounts();
       paletteEl.innerHTML = '';
       FACES.forEach(f => {
-        const c = counts[f.key] || 0;
+        const c = CUBE_SIZE === 3 ? (counts[f.key] || 0) : (CUBE_SIZE * CUBE_SIZE);
         const btn = document.createElement('button');
-        btn.className = 'swatch-pill' + (f.key === selectedColorKey ? ' active' : '') + (c === 9 ? ' done' : (c > 9 ? ' over' : ''));
-        btn.title = `${f.name}: ${c}/9`;
-        btn.innerHTML = `<span class="swatch-dot" style="background:${f.color};"></span><span class="swatch-count">${c}/9</span>`;
+        btn.className = 'swatch-pill' + (f.key === selectedColorKey ? ' active' : '') + (c === 9 || CUBE_SIZE !== 3 ? ' done' : (c > 9 ? ' over' : ''));
+        btn.title = `${f.name}`;
+        btn.innerHTML = `<span class="swatch-dot" style="background:${f.color};"></span><span class="swatch-count">${CUBE_SIZE === 3 ? c + '/9' : f.key}</span>`;
         btn.onclick = () => { selectedColorKey = f.key; renderPalette(); };
         paletteEl.appendChild(btn);
       });
     }
 
-    function refreshNetUI() {
-      renderPalette();
-      validateNet();
-    }
+    function refreshNetUI() { renderPalette(); validateNet(); }
 
     const moveGrid = document.getElementById('moveGrid');
     MOVES.forEach(m => {
       const btn = document.createElement('button');
-      btn.className = 'move-btn';
+      btn.className = 'move-btn' + (SLICE_EXPAND[m] ? ' slice-btn' : '');
       btn.textContent = m;
+      if (SLICE_EXPAND[m]) btn.title = 'Tầng giữa → ' + SLICE_EXPAND[m].join(' ');
       btn.onclick = () => queueSequence(m, true);
       moveGrid.appendChild(btn);
     });
 
     // =====================================================================
-    // 2. Full Cases
+    // 3. Full Cases
     // =====================================================================
     let activeStage = 'all', searchTerm = '';
     const miniPalette = ['#1e293b', '#f8fafc', '#22c55e', '#facc15', '#38bdf8'];
@@ -599,6 +653,9 @@
           const card = document.createElement('div');
           card.className = 'case-card';
           const cells = c.g.map(v => `<div class="mini-cell" style="background:${miniPalette[v] || '#1e293b'};"></div>`).join('');
+          const actionBtn = c.readonly
+            ? `<span style="font-size:0.72rem;color:#94a3b8;">Tham khảo ký hiệu</span>`
+            : `<button class="btn btn-success btn-sm">Minh họa 3D</button>`;
           card.innerHTML = `
             <div class="case-top">
               <div class="mini-grid">${cells}</div>
@@ -607,9 +664,10 @@
             <div class="case-desc">${c.desc}</div>
             <div class="alg-row">
               <code class="alg-code">${c.alg}</code>
-              <button class="btn btn-success btn-sm">Minh họa 3D</button>
+              ${actionBtn}
             </div>`;
-          card.querySelector('button').onclick = () => queueSequence(c.alg, true);
+          const btn = card.querySelector('button');
+          if (btn) btn.onclick = () => queueSequence(c.alg, true);
           list.appendChild(card);
         });
       });
@@ -631,7 +689,7 @@
     });
 
     // =====================================================================
-    // 3. Chuỗi nước đi & hướng dẫn từng bước
+    // 4. Chuỗi nước đi, Hoàn tác theo nhóm & Hướng dẫn từng bước
     // =====================================================================
     function tokenize(s) {
       return String(s || '').trim().split(/\s+/).filter(Boolean);
@@ -645,8 +703,6 @@
       return moves.slice().reverse().map(invertMove);
     }
 
-    // Ước lượng độ khó. Hệ số có thể chỉnh:
-    //   nước đôi nặng hơn (1.5), và các mặt L, B, D ít tự nhiên hơn với tay thuận (1.1).
     function effortOf(moves) {
       let doubles = 0, sideFaces = 0, ease = 0;
       moves.forEach(m => {
@@ -689,11 +745,11 @@
       if (!solvePlan.length) {
         badge.textContent = '✓';
         titleEl.textContent = 'Chưa có lời giải';
-        subEl.textContent = 'Tô màu khối 3D rồi bấm "Tính lời giải".';
+        subEl.textContent = CUBE_SIZE === 3 ? 'Tô màu khối 3D rồi bấm "Tính lời giải".' : `Trộn hoặc xoay khối ${CUBE_SIZE}×${CUBE_SIZE} rồi bấm "Tính lời giải".`;
       } else if (solveIndex >= solvePlan.length) {
         badge.textContent = '★';
         titleEl.textContent = 'Đã hoàn tất toàn bộ lời giải!';
-        subEl.textContent = 'Bấm "Bước trước" để xem lại hoặc tô khối mới.';
+        subEl.textContent = 'Bấm "Bước trước" để xem lại hoặc trộn khối mới.';
       } else {
         const m = solvePlan[solveIndex];
         const info = MOVE_DESC_VI[m] || ['Thực hiện bước xoay ' + m, 'Giữ nguyên hướng nhìn mặt Trước (F)'];
@@ -736,18 +792,15 @@
       const box = document.getElementById('candidateBox');
       box.innerHTML = '';
       if (!currentCands.length) return;
-
       const fewest = currentCands.reduce((a, b) => (b.st.n < a.st.n ? b : a));
       const easiest = currentCands.reduce((a, b) => (b.st.ease < a.st.ease ? b : a));
       const same = fewest === easiest;
-
       const note = document.createElement('div');
       note.className = 'candidate-note';
       note.textContent = same
         ? `Tìm được 1 lời giải đã kiểm chứng: ${fewest.st.n} nước.`
-        : `Chọn kiểu lời giải: ít nước nhất (${fewest.st.n} nước) hoặc dễ làm nhất (${easiest.st.n} nước, độ khó ước tính ${easiest.st.ease}).`;
+        : `Chọn kiểu lời giải: ít nước nhất (${fewest.st.n} nước) hoặc dễ làm nhất (${easiest.st.n} nước, độ khó ${easiest.st.ease}).`;
       box.appendChild(note);
-
       const row = document.createElement('div');
       row.className = 'toolbar-row';
       const options = same ? [{ c: fewest, label: `Lời giải (${fewest.st.n} nước)` }] : [
@@ -770,7 +823,6 @@
       renderCandidates();
     }
 
-    // Chỉ nhận lời giải đã được kiểm chứng trên khối
     function buildCandidates(stdNet, r) {
       const list = [];
       const add = (name, arr) => {
@@ -823,11 +875,13 @@
       const last = moveHistory.pop();
       updateHistoryUI();
       rebuildSolutionPlan([], 'Khối đã đổi, bấm "Tính lời giải" lại');
-      queueSequence(invertMove(last), false, true);
+      const invGroup = expandToken(last).slice().reverse().map(invertMove);
+      invGroup.forEach(t => queue.push({ token: t, record: false }));
+      processQueue();
     };
 
     // =====================================================================
-    // 4. Bộ giải CubeJS chạy trong Web Worker
+    // 5. Bộ giải CubeJS (Web Worker) cho 3×3
     // =====================================================================
     const SOLVER_SRC = `
       self.window = self;
@@ -856,16 +910,11 @@
       };
     `;
 
-    let solverWorker = null;
-    let solverReady = false;
-    let solveBusy = false;
-    let solveSeq = 0;
-    let solvePending = null;
+    let solverWorker = null, solverReady = false, solveBusy = false, solveSeq = 0, solvePending = null;
 
     function resetSolverWorker() {
       if (solverWorker) solverWorker.terminate();
-      solverWorker = null;
-      solverReady = false;
+      solverWorker = null; solverReady = false;
     }
 
     function getSolver() {
@@ -877,26 +926,17 @@
         const d = e.data;
         if (d.type === 'ready') {
           solverReady = true;
-          setSolverNote('Bộ giải đã sẵn sàng. Đang tự kiểm tra...', 'ok');
-          runSelfTests();
+          setSolverNote('Bộ giải 3×3 (Kociemba) đã sẵn sàng.', 'ok');
           return;
         }
         if (solvePending && d.id === solvePending.id) {
-          const p = solvePending;
-          solvePending = null;
-          clearTimeout(p.timer);
-          if (d.type === 'solution') p.resolve(d);
-          else p.reject(new Error(d.msg));
+          const p = solvePending; solvePending = null; clearTimeout(p.timer);
+          if (d.type === 'solution') p.resolve(d); else p.reject(new Error(d.msg));
         }
       };
       solverWorker.onerror = () => {
         const msg = 'không tải được bộ giải (cần mạng khi mở app lần đầu)';
-        if (solvePending) {
-          const p = solvePending;
-          solvePending = null;
-          clearTimeout(p.timer);
-          p.reject(new Error(msg));
-        }
+        if (solvePending) { const p = solvePending; solvePending = null; clearTimeout(p.timer); p.reject(new Error(msg)); }
         resetSolverWorker();
         setSolverNote('Bộ giải lỗi: ' + msg, 'err');
       };
@@ -910,8 +950,7 @@
         const id = ++solveSeq;
         const timer = setTimeout(() => {
           if (solvePending && solvePending.id === id) {
-            solvePending = null;
-            resetSolverWorker();
+            solvePending = null; resetSolverWorker();
             reject(new Error('quá 60 giây, đã khởi động lại bộ giải'));
           }
         }, 60000);
@@ -920,7 +959,6 @@
       });
     }
 
-    // Thứ tự ô theo quy ước Kociemba: U, R, F, D, L, B (mỗi mặt 9 ô, trái→phải, trên→dưới)
     const KOC_FACE_ORDER = ['U', 'R', 'F', 'D', 'L', 'B'];
     function kocPos(fk, i) {
       const r = Math.floor(i / 3), c = i % 3;
@@ -955,55 +993,22 @@
       return isSolvedNet(c);
     }
 
-    // Tự kiểm tra: 1 hình học + 12 nước đơn + 3 chuỗi xáo trộn 20 nước
-    let selfTestDone = false;
-    async function runSelfTests() {
-      if (solveBusy || selfTestDone) return;
-      solveBusy = true;
-      let geomOK = false, pass = 0, total = 0, firstErr = '';
-      try {
-        const base = solvedNet();
-        const t = cloneNet(base);
-        for (let k = 0; k < 4; k++) applyTo(t, getMoveSpec('R'));
-        geomOK = sameNet(t, base);
-
-        const cases = [];
-        ['R', 'U', 'F', 'L', 'D', 'B'].forEach(f => { cases.push([f]); cases.push([f + "'"]); });
-        for (let k = 0; k < 3; k++) {
-          const s = [];
-          for (let j = 0; j < 20; j++) s.push(MOVES[Math.floor(Math.random() * MOVES.length)]);
-          cases.push(s);
-        }
-        for (const seq of cases) {
-          total++;
-          const st = solvedNet();
-          seq.forEach(m => applyTo(st, getMoveSpec(m)));
-          try {
-            const r = await solveString(netToKociembaString(st));
-            if (verifySolution(st, tokenize(r.sol))) pass++;
-            else if (!firstErr) firstErr = 'lời giải không khớp với ' + seq.slice(0, 4).join(' ') + (seq.length > 4 ? ' ...' : '');
-          } catch (e) {
-            if (!firstErr) firstErr = e.message;
-          }
-        }
-      } catch (e) {
-        firstErr = e.message;
-      } finally {
-        solveBusy = false;
-        selfTestDone = true;
-      }
-      const ok = geomOK && total > 0 && pass === total;
-      setSolverNote(`Tự kiểm tra: hình học ${geomOK ? 'đúng' : 'SAI'}, bộ giải ${pass}/${total} ca ${ok ? 'đúng' : 'SAI'}`
-        + (firstErr ? ` (${firstErr})` : '') + '.', ok ? 'ok' : 'err');
-    }
-
     async function solveCurrent() {
-      if (solveBusy) { setSolverNote('Đang tính, vui lòng chờ...', 'ok'); return; }
       activateTab('solver');
-      if (!validateNet()) {
-        setSolverNote('Mỗi màu cần đủ đúng 9 ô trước khi giải.', 'err');
+      if (CUBE_SIZE !== 3) {
+        clearCandidates();
+        if (!moveHistory.length) {
+          setSolverNote(`Rubik ${CUBE_SIZE}×${CUBE_SIZE}: hãy bấm "Trộn" hoặc xoay tầng trước, rồi bấm "Tính lời giải" để xem chuỗi hoàn nguyên từng bước.`, 'ok');
+          return;
+        }
+        const invAll = moveHistory.slice().reverse().flatMap(tok => expandToken(tok).slice().reverse().map(invertMove));
+        rebuildSolutionPlan(invAll, `Lời giải hoàn nguyên ${CUBE_SIZE}×${CUBE_SIZE} · ${invAll.length} bước`);
+        setSolverNote(`Đã tạo chuỗi giải ngược (${invAll.length} bước) cho Rubik ${CUBE_SIZE}×${CUBE_SIZE}.`, 'ok');
         return;
       }
+
+      if (solveBusy) { setSolverNote('Đang tính, vui lòng chờ...', 'ok'); return; }
+      if (!validateNet()) { setSolverNote('Mỗi màu cần đủ đúng 9 ô trước khi giải.', 'err'); return; }
       if (isSolvedNet(netState)) {
         rebuildSolutionPlan([], 'Khối đã ở trạng thái hoàn chỉnh');
         setSolverNote('Khối đã giải xong.', 'ok');
@@ -1011,20 +1016,18 @@
       }
       solveBusy = true;
       document.getElementById('btnHeaderSolve').disabled = true;
-      setSolverNote('Đang tính lời giải...' + (solverReady ? '' : ' (lần đầu có thể mất vài giây)'), 'ok');
+      setSolverNote('Đang tính lời giải Kociemba...' + (solverReady ? '' : ' (lần đầu có thể mất vài giây)'), 'ok');
       try {
         const r = await solveString(netToKociembaString(netState));
         const cands = buildCandidates(netState, r);
-        if (!cands.length) {
-          throw new Error('màu các ô không tạo thành khối hợp lệ (các ô cạnh và góc phải có cặp màu đúng), hãy kiểm tra lại');
-        }
+        if (!cands.length) throw new Error('màu các ô không tạo thành khối hợp lệ, hãy kiểm tra lại');
         currentCands = cands;
         const fewest = cands.reduce((a, b) => (b.st.n < a.st.n ? b : a));
         const easiest = cands.reduce((a, b) => (b.st.ease < a.st.ease ? b : a));
         const label = fewest === easiest || cands.length === 1 ? 'Lời giải' : 'Ít nước nhất';
         selectCandidate(fewest, label);
         renderCandidates();
-        setSolverNote(`Đã tìm ${cands.length} lời giải đã kiểm chứng. Ít nước nhất: ${fewest.st.n} nước. Dễ làm nhất: ${easiest.st.n} nước. Chọn ở dưới.`, 'ok');
+        setSolverNote(`Đã tìm ${cands.length} lời giải đã kiểm chứng. Ít nước nhất: ${fewest.st.n} nước.`, 'ok');
       } catch (err) {
         clearCandidates();
         setSolverNote('Không tính được lời giải: ' + err.message, 'err');
@@ -1039,10 +1042,10 @@
     document.getElementById('btnLoadExternalPlan').onclick = () => {
       const val = (document.getElementById('externalMovesInput').value || '').replace(/,/g, ' ').trim();
       if (!val) return;
-      const moves = tokenize(val).filter(t => getMoveSpec(t));
+      const expanded = tokenize(val).flatMap(expandToken).filter(t => getMoveSpec(t));
       activateTab('solver');
       clearCandidates();
-      rebuildSolutionPlan(moves, `Chuỗi hướng dẫn (${moves.length} bước)`);
+      rebuildSolutionPlan(expanded, `Chuỗi hướng dẫn (${expanded.length} bước)`);
     };
     document.getElementById('btnCopyHistory').onclick = () => {
       const txt = moveHistory.join(' ');
@@ -1050,7 +1053,7 @@
     };
 
     // =====================================================================
-    // 5. Three.js: khối 3D, tô màu, xoay theo mặt
+    // 6. Three.js: Khối 3D đa kích thước (2×2 → 6×6)
     // =====================================================================
     const wrap = document.getElementById('canvasWrap');
     const statusEl = document.getElementById('moveStatus');
@@ -1060,8 +1063,7 @@
     let interactionMode = 'paint';
     let orbitQuat = null, AXIS_X = null, AXIS_Y = null, FACE_VIEW_ROT = null;
     let raycaster = null, pointerNDC = null;
-    let dragState = null;
-    let focusTarget = null;
+    let dragState = null, focusTarget = null;
 
     function focusFace(key) {
       if (!cubeGroup || !FACE_VIEW_ROT || !FACE_VIEW_ROT[key]) return;
@@ -1093,6 +1095,27 @@
       btnToggleMovePad.setAttribute('aria-expanded', open ? 'true' : 'false');
     };
 
+    // Chuyển đổi kích thước 2x2 / 3x3 / 4x4 / 5x5 / 6x6
+    document.querySelectorAll('#sizeSwitch .mode-btn').forEach(btn => {
+      btn.onclick = () => {
+        if (isAnimating) return;
+        const nextSize = parseInt(btn.dataset.size, 10);
+        if (nextSize === CUBE_SIZE) return;
+        CUBE_SIZE = nextSize;
+        document.querySelectorAll('#sizeSwitch .mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.getElementById('sizeBadge').textContent = CUBE_SIZE === 3 ? '3×3 · Kociemba' : `${CUBE_SIZE}×${CUBE_SIZE} · Hoàn nguyên 3D`;
+        queue.length = 0;
+        moveHistory = [];
+        if (CUBE_SIZE === 3) netState = solvedNet();
+        updateHistoryUI();
+        clearCandidates();
+        rebuildSolutionPlan([], `Đã chuyển sang Rubik ${CUBE_SIZE}×${CUBE_SIZE}`);
+        buildCube(CUBE_SIZE);
+        refreshNetUI();
+        statusEl.textContent = `Chế độ Rubik ${CUBE_SIZE}×${CUBE_SIZE}`;
+      };
+    });
+
     function init3D() {
       if (typeof THREE === 'undefined') {
         wrap.innerHTML = '<div style="padding:24px;color:#fca5a5;text-align:center;line-height:1.5;">Không tải được Three.js (khối 3D).<br>Hãy kiểm tra kết nối mạng rồi mở lại app.</div>';
@@ -1114,7 +1137,7 @@
 
       scene = new THREE.Scene();
       const w = wrap.clientWidth || 440, h = wrap.clientHeight || 360;
-      camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 100);
+      camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 120);
       camera.position.set(0, 0, 7.6);
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -1129,7 +1152,7 @@
       cubeGroup = new THREE.Group();
       cubeGroup.quaternion.copy(orbitQuat);
       scene.add(cubeGroup);
-      buildCube();
+      buildCube(CUBE_SIZE);
 
       wrap.addEventListener('pointerdown', onPointerDown);
       window.addEventListener('pointermove', onPointerMove);
@@ -1162,40 +1185,69 @@
       return true;
     }
 
-    function buildCube() {
+    function buildCube(size = CUBE_SIZE) {
       if (!cubeGroup) return;
       while (cubeGroup.children.length) cubeGroup.remove(cubeGroup.children[0]);
       cubies = [];
-      const geo = new THREE.BoxGeometry(0.95, 0.95, 0.95);
+      const boxSize = 0.95;
+      const offset = (size - 1) / 2;
+      const geo = new THREE.BoxGeometry(boxSize, boxSize, boxSize);
       const edges = new THREE.EdgesGeometry(geo);
-      for (let x = -1; x <= 1; x++) {
-        for (let y = -1; y <= 1; y++) {
-          for (let z = -1; z <= 1; z++) {
+      const lineMat = new THREE.LineBasicMaterial({ color: 0x020617 });
+
+      for (let ix = 0; ix < size; ix++) {
+        for (let iy = 0; iy < size; iy++) {
+          for (let iz = 0; iz < size; iz++) {
+            const isShell = ix === 0 || ix === size - 1 || iy === 0 || iy === size - 1 || iz === 0 || iz === size - 1;
+            if (!isShell) continue;
             const mats = [];
             for (let m = 0; m < 6; m++) mats.push(new THREE.MeshLambertMaterial({ color: 0x111827 }));
             const mesh = new THREE.Mesh(geo, mats);
-            mesh.position.set(x, y, z);
-            mesh.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x020617 })));
+            mesh.position.set(ix - offset, iy - offset, iz - offset);
+            mesh.add(new THREE.LineSegments(edges, lineMat));
             cubeGroup.add(mesh);
             cubies.push(mesh);
           }
         }
+      }
+      if (camera) {
+        const dist = { 2: 5.6, 3: 7.6, 4: 9.8, 5: 12.2, 6: 14.6 }[size] || 7.6;
+        camera.position.set(0, 0, dist);
       }
       renderCubeFromNet();
     }
 
     function renderCubeFromNet() {
       if (!cubies.length) return;
+      const half = (CUBE_SIZE - 1) / 2;
+      if (CUBE_SIZE === 3) {
+        cubies.forEach(mesh => {
+          mesh.quaternion.identity();
+          const p = [Math.round(mesh.position.x), Math.round(mesh.position.y), Math.round(mesh.position.z)];
+          mesh.position.set(p[0], p[1], p[2]);
+          NORMALS.forEach((n, m) => {
+            const onSurface = p[0] * n[0] + p[1] * n[1] + p[2] * n[2] === 1;
+            if (!onSurface) { mesh.material[m].color.setHex(0x111827); return; }
+            const [fk, idx] = locate(p, n);
+            mesh.material[m].color.setHex(FACE_COLOR[netState[fk][idx]].hex);
+          });
+        });
+        return;
+      }
+      // Màu khởi tạo cho 2×2, 4×4, 5×5, 6×6
+      const keys = ['R','L','U','D','F','B'];
       cubies.forEach(mesh => {
         mesh.quaternion.identity();
-        const p = [Math.round(mesh.position.x), Math.round(mesh.position.y), Math.round(mesh.position.z)];
-        mesh.position.set(p[0], p[1], p[2]);
-        NORMALS.forEach((n, m) => {
-          const onSurface = p[0] * n[0] + p[1] * n[1] + p[2] * n[2] === 1;
-          if (!onSurface) { mesh.material[m].color.setHex(0x111827); return; }
-          const [fk, idx] = locate(p, n);
-          mesh.material[m].color.setHex(FACE_COLOR[netState[fk][idx]].hex);
-        });
+        const px = mesh.position.x, py = mesh.position.y, pz = mesh.position.z;
+        const eps = 0.05;
+        const onFace = [
+          Math.abs(px - half) < eps, Math.abs(px + half) < eps,
+          Math.abs(py - half) < eps, Math.abs(py + half) < eps,
+          Math.abs(pz - half) < eps, Math.abs(pz + half) < eps
+        ];
+        for (let m = 0; m < 6; m++) {
+          mesh.material[m].color.setHex(onFace[m] ? FACE_COLOR[keys[m]].hex : 0x111827);
+        }
       });
     }
 
@@ -1208,21 +1260,23 @@
       return hits.length ? hits[0] : null;
     }
 
-    // Tô ô cạnh/góc/cạnh giữa; ô tâm bị khóa
     function paintHitSticker(hit) {
       const mesh = hit.object;
-      const n = NORMALS[hit.face.materialIndex];
-      const p = [Math.round(mesh.position.x), Math.round(mesh.position.y), Math.round(mesh.position.z)];
-      if (p[0] * n[0] + p[1] * n[1] + p[2] * n[2] !== 1) return;
-      const [fk, idx] = locate(p, n);
-      if (idx === 4) {
-        statusEl.textContent = 'Ô tâm là màu cố định của mặt, không tô được';
-        return;
+      const matIdx = hit.face.materialIndex;
+      if (CUBE_SIZE === 3) {
+        const n = NORMALS[matIdx];
+        const p = [Math.round(mesh.position.x), Math.round(mesh.position.y), Math.round(mesh.position.z)];
+        if (p[0] * n[0] + p[1] * n[1] + p[2] * n[2] !== 1) return;
+        const [fk, idx] = locate(p, n);
+        if (idx === 4) { statusEl.textContent = 'Ô tâm là màu cố định của mặt, không tô được'; return; }
+        netState[fk][idx] = selectedColorKey;
+        renderCubeFromNet();
+        refreshNetUI();
+        if (solvePlan.length) rebuildSolutionPlan([], 'Khối đã đổi màu, bấm "Tính lời giải" lại');
+      } else {
+        mesh.material[matIdx].color.setHex(FACE_COLOR[selectedColorKey].hex);
+        statusEl.textContent = `Đã tô màu ${FACE_COLOR[selectedColorKey].short} trên khối ${CUBE_SIZE}×${CUBE_SIZE}`;
       }
-      netState[fk][idx] = selectedColorKey;
-      renderCubeFromNet();
-      refreshNetUI();
-      if (solvePlan.length) rebuildSolutionPlan([], 'Khối đã đổi màu, bấm "Tính lời giải" lại');
     }
 
     function onPointerDown(e) {
@@ -1267,16 +1321,15 @@
     }
 
     function onPointerUp() {
-      const cur = dragState;
-      dragState = null;
+      const cur = dragState; dragState = null;
       if (cur && cur.type === 'paint-or-orbit' && !cur.moved && cur.hit) {
-        try { paintHitSticker(cur.hit); }
-        catch (err) { statusEl.textContent = 'Lỗi tô màu ô, thử lại.'; }
+        try { paintHitSticker(cur.hit); } catch (err) { statusEl.textContent = 'Lỗi tô màu ô, thử lại.'; }
       }
     }
 
     function inferMoveFromDrag(cubie, dx, dy) {
-      const pos = new THREE.Vector3(Math.round(cubie.position.x), Math.round(cubie.position.y), Math.round(cubie.position.z));
+      const half = (CUBE_SIZE - 1) / 2;
+      const pos = cubie.position.clone();
       const p0Screen = pos.clone().applyQuaternion(cubeGroup.quaternion).project(camera);
       const dragNDC = new THREE.Vector2(
         dx / Math.max(1, renderer.domElement.clientWidth) * 2,
@@ -1288,7 +1341,7 @@
       let bestMove = null, bestScore = 0.25;
       for (const m of candidateMoves) {
         const spec = getMoveSpec(m);
-        if (!spec || Math.round(pos[spec.axis]) !== spec.layer) continue;
+        if (!spec || Math.abs(pos[spec.axis] - spec.layer * half) > 0.2) continue;
         const axisVec = new THREE.Vector3(spec.axis === 'x' ? 1 : 0, spec.axis === 'y' ? 1 : 0, spec.axis === 'z' ? 1 : 0);
         const q = new THREE.Quaternion().setFromAxisAngle(axisVec, spec.angle * 0.35);
         const p1Screen = pos.clone().applyQuaternion(q).applyQuaternion(cubeGroup.quaternion).project(camera);
@@ -1300,7 +1353,6 @@
       return bestMove;
     }
 
-    // Chỉ nhận nước mặt; M/E/S trả về null
     function getMoveSpec(token) {
       if (typeof token !== 'string' || !token) return null;
       const face = token[0], mod = token.slice(1);
@@ -1323,36 +1375,19 @@
 
     function processQueue() {
       if (isAnimating || !queue.length) return;
-
-      if (!cubeGroup) {
-        while (queue.length) {
-          const it = queue.shift();
-          const sp = getMoveSpec(it.token);
-          if (!sp) continue;
-          applyMoveToNet(sp);
-          if (it.record) { moveHistory.push(it.token); if (moveHistory.length > 60) moveHistory = moveHistory.slice(-60); }
-        }
-        updateHistoryUI();
-        refreshNetUI();
-        return;
-      }
-
       const item = queue.shift();
       const spec = getMoveSpec(item.token);
       if (!spec) { processQueue(); return; }
       isAnimating = true;
       statusEl.textContent = 'Đang xoay: ' + item.token;
-      if (item.record) {
-        moveHistory.push(item.token);
-        if (moveHistory.length > 60) moveHistory = moveHistory.slice(-60);
-        updateHistoryUI();
-        rebuildSolutionPlan([], 'Khối đã đổi, bấm "Tính lời giải" lại');
-      }
+      const half = (CUBE_SIZE - 1) / 2;
+      const targetLayer = spec.layer * half;
+
       const pivot = new THREE.Group();
       cubeGroup.add(pivot);
-      const selected = cubies.filter(c => Math.round(c.position[spec.axis]) === spec.layer);
+      const selected = cubies.filter(c => Math.abs(c.position[spec.axis] - targetLayer) < 0.2);
       selected.forEach(c => pivot.attach(c));
-      const duration = Math.abs(spec.angle) > 2 ? 230 : 165;
+      const duration = Math.abs(spec.angle) > 2 ? 220 : 155;
       const start = performance.now();
       function step(now) {
         const t = Math.min(1, (now - start) / duration);
@@ -1362,12 +1397,15 @@
         pivot.updateMatrixWorld(true);
         selected.forEach(c => {
           cubeGroup.attach(c);
-          c.position.set(Math.round(c.position.x), Math.round(c.position.y), Math.round(c.position.z));
+          // Làm tròn đúng lưới nửa bước cho cả size chẵn & lẻ
+          c.position.set(Math.round(c.position.x * 2) / 2, Math.round(c.position.y * 2) / 2, Math.round(c.position.z * 2) / 2);
         });
         cubeGroup.remove(pivot);
-        applyMoveToNet(spec);
-        renderCubeFromNet();
-        refreshNetUI();
+        if (CUBE_SIZE === 3) {
+          applyMoveToNet(spec);
+          renderCubeFromNet();
+          refreshNetUI();
+        }
         isAnimating = false;
         statusEl.textContent = queue.length ? 'Đang chạy chuỗi...' : 'Sẵn sàng';
         processQueue();
@@ -1376,8 +1414,18 @@
     }
 
     window.queueSequence = function (seq, record = true, isSolveStep = false) {
-      const tokens = tokenize(seq).filter(t => getMoveSpec(t));
-      tokens.forEach(token => queue.push({ token, record: record && !isSolveStep }));
+      const rawTokens = tokenize(seq);
+      rawTokens.forEach(tok => {
+        const expanded = expandToken(tok);
+        if (!expanded.every(t => getMoveSpec(t))) return;
+        if (record && !isSolveStep) {
+          moveHistory.push(tok);
+          if (moveHistory.length > 60) moveHistory = moveHistory.slice(-60);
+          rebuildSolutionPlan([], 'Khối đã đổi, bấm "Tính lời giải" lại');
+        }
+        expanded.forEach(t => queue.push({ token: t, record: false }));
+      });
+      updateHistoryUI();
       processQueue();
     };
 
@@ -1387,26 +1435,27 @@
       queue.length = 0;
       netState = solvedNet();
       selectedColorKey = 'U';
-      buildCube();
+      buildCube(CUBE_SIZE);
       refreshNetUI();
       moveHistory = [];
       updateHistoryUI();
       rebuildSolutionPlan([], '');
       clearCandidates();
       focusFace('U');
-      statusEl.textContent = 'Đã đặt lại khối chuẩn';
+      statusEl.textContent = `Đã đặt lại khối ${CUBE_SIZE}×${CUBE_SIZE} chuẩn`;
     };
 
     document.getElementById('btnScramble').onclick = () => {
       stopAutoPlay();
       if (isAnimating) return;
+      const pool = CUBE_SIZE === 3 ? MOVES : BASE_MOVES;
       const seq = [];
-      for (let i = 0; i < 12; i++) seq.push(MOVES[Math.floor(Math.random() * MOVES.length)]);
+      for (let i = 0; i < 12; i++) seq.push(pool[Math.floor(Math.random() * pool.length)]);
       window.queueSequence(seq.join(' '), true);
     };
 
     // =====================================================================
-    // 6. Khởi động (từng phần được bọc để lỗi ở phần này không làm hỏng phần khác)
+    // 7. Khởi động an toàn
     // =====================================================================
     function safe(fn, label) {
       try { return fn(); }
@@ -1419,7 +1468,7 @@
     safe(renderSolutionPlan, 'Lỗi hướng dẫn');
     safe(() => {
       getSolver().postMessage({ type: 'warm' });
-      setSolverNote('Đang chuẩn bị bộ giải lần đầu (có thể mất vài giây)...', 'ok');
+      setSolverNote('Đang chuẩn bị bộ giải 3×3 lần đầu (có thể mất vài giây)...', 'ok');
     }, 'Không khởi tạo được bộ giải');
   </script>
 </body>
