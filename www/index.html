@@ -153,73 +153,17 @@
     .guide-box ol, .guide-box ul { padding-left: 18px; }
     .guide-box li { margin-bottom: 5px; }
     .toolbar-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .stepper-card {
+      background: linear-gradient(135deg, rgba(56,189,248,0.12), rgba(34,197,94,0.12));
+      border: 1px solid rgba(56,189,248,0.45); border-radius: 12px; padding: 13px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
     .validation-msg {
       font-size: 0.8rem; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
       background: #0d1526; line-height: 1.45;
     }
     .validation-msg.ok { border-color: rgba(34,197,94,0.5); color: #86efac; }
     .validation-msg.err { border-color: rgba(239,68,68,0.5); color: #fca5a5; }
-    .cam-box {
-      background: #080d19; border: 1px solid var(--border); border-radius: 10px; padding: 10px;
-      display: flex; flex-direction: column; gap: 8px;
-    }
-    .cam-stage {
-      position: relative; width: 100%; aspect-ratio: 4 / 3; max-height: 290px; background: #020617;
-      border-radius: 9px; overflow: hidden; border: 1px solid #263554; display: flex; align-items: center; justify-content: center;
-    }
-    .cam-stage video, .cam-stage img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .cam-overlay-grid {
-      position: absolute; inset: 14%; display: none; grid-template-columns: repeat(3, 1fr); gap: 6px; pointer-events: none;
-    }
-    .cam-cell-preview {
-      border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 8px; box-shadow: 0 0 0 999px rgba(2, 6, 23, 0.28);
-      display: flex; align-items: flex-end; justify-content: flex-end; padding: 3px;
-    }
-    .cam-cell-dot { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid #020617; background: transparent; }
-    .cam-face-pills { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
-    .cam-face-btn {
-      padding: 6px 4px; border-radius: 7px; border: 1px solid var(--border); background: #0d1526;
-      color: var(--muted); font-size: 0.72rem; font-weight: 700; cursor: pointer; text-align: center;
-    }
-    .cam-face-btn.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.2); color: #fff; }
-    .cam-face-btn.captured { border-color: rgba(34, 197, 94, 0.7); color: #86efac; }
-    .stab-row { display: flex; align-items: center; gap: 8px; }
-    .stab-bar { flex: 1; height: 6px; background: #1e293b; border-radius: 4px; overflow: hidden; }
-    #stabFill { height: 100%; width: 0%; background: #22c55e; transition: width 0.15s linear; }
-    .stab-toggle { font-size: 0.76rem; color: #cbd5e1; white-space: nowrap; }
-    .cam-review-panel {
-      display: none; background: #0d1526; border: 1px solid #334155; border-radius: 9px; padding: 9px;
-      flex-direction: column; gap: 8px;
-    }
-    .cam-review-panel.open { display: flex; }
-    .cam-review-header {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 0.78rem; font-weight: 700; color: #e2e8f0;
-    }
-    .cam-matrix-3x3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-    .cam-matrix-cell {
-      aspect-ratio: 1.25; border-radius: 7px; border: 2px solid rgba(2, 6, 23, 0.8); display: flex;
-      flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer;
-      font-weight: 800; color: #020617; text-shadow: 0 1px 0 rgba(255,255,255,0.65); padding: 4px;
-    }
-    .cam-matrix-cell.uncertain { border-style: dashed; border-color: #f59e0b; }
-    .cam-matrix-cell .m-key { font-family: ui-monospace, monospace; font-size: 0.82rem; line-height: 1; }
-    .cam-matrix-cell .m-name { font-size: 0.68rem; line-height: 1.1; }
-    .cam-saved-thumbs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
-    .cam-thumb-card {
-      position: relative; border-radius: 6px; overflow: hidden; border: 1px solid #263554;
-      background: #020617; aspect-ratio: 1; cursor: pointer;
-    }
-    .cam-thumb-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .cam-thumb-label {
-      position: absolute; left: 0; right: 0; bottom: 0; background: rgba(2, 6, 23, 0.78); color: #f8fafc;
-      font-size: 0.64rem; font-weight: 700; text-align: center; padding: 1px 0;
-    }
-    .stepper-card {
-      background: linear-gradient(135deg, rgba(56,189,248,0.12), rgba(34,197,94,0.12));
-      border: 1px solid rgba(56,189,248,0.45); border-radius: 12px; padding: 13px;
-      display: flex; flex-direction: column; gap: 10px;
-    }
     .step-focus {
       background: #080d19; border: 1px solid #334155; border-radius: 10px; padding: 12px;
       display: flex; align-items: center; gap: 12px;
@@ -321,7 +265,7 @@
 
     <section class="card">
       <div class="tabs">
-        <button class="tab-btn active" data-tab="colornet">Nhập màu</button>
+        <button class="tab-btn active" data-tab="colornet">Tô màu</button>
         <button class="tab-btn" data-tab="solver">Hướng dẫn giải</button>
         <button class="tab-btn" data-tab="cases">Full Cases</button>
         <button class="tab-btn" data-tab="guide">Lý thuyết</button>
@@ -330,58 +274,16 @@
 
       <div class="tab-content active" id="tab-colornet">
         <div class="guide-box">
-          <h4>Chụp ảnh nhận diện màu từng mặt (6 mặt)</h4>
-          <div class="cam-box">
-            <div class="cam-face-pills" id="camFacePills"></div>
-            <div class="cam-stage" id="camStage">
-              <video id="camVideo" autoplay playsinline muted style="display:none;"></video>
-              <img id="camPreviewImg" alt="Ảnh mặt Rubik" style="display:none;" />
-              <div id="camPlaceholder" style="color:#94a3b8;font-size:0.8rem;padding:14px;text-align:center;">
-                Thứ tự bắt buộc: U (Trắng) → R (Đỏ) → F (Xanh lá) → D (Vàng) → L (Cam) → B (Xanh dương). Ấn "Chụp và nhận diện mặt" để mở camera.
-              </div>
-              <div class="cam-overlay-grid" id="camOverlayGrid"></div>
-            </div>
-            <div class="toolbar-row">
-              <button class="btn btn-success" id="btnCaptureFace" style="flex:1;">Chụp và nhận diện mặt</button>
-              <button class="btn btn-warn btn-sm" id="btnRetakeSelectedFace" type="button">Chụp lại mặt này</button>
-              <button class="btn btn-sm" id="btnSystemCam" type="button">Dùng camera hệ thống</button>
-              <input type="file" id="camFileInput" accept="image/*" capture="environment" style="display:none;" />
-            </div>
-            <div id="camStatus" style="font-size:0.76rem;color:#cbd5e1;">
-              Thứ tự: U → R → F → D → L → B (0/6). Đang chờ chụp mặt U.
-            </div>
-            <div class="stab-row">
-              <div class="stab-bar"><div id="stabFill"></div></div>
-              <label class="stab-toggle"><input type="checkbox" id="autoCapToggle" checked /> Tự chụp</label>
-            </div>
-            <div class="cam-review-panel" id="camReviewPanel">
-              <div class="cam-review-header">
-                <span id="camReviewTitle">Ma trận màu — Mặt U</span>
-                <span style="font-size:0.7rem;color:#94a3b8;">Chọn màu trên palette, rồi bấm ô để sửa</span>
-              </div>
-              <div id="camReviewHint" style="font-size:0.74rem;color:#cbd5e1;line-height:1.4;"></div>
-              <div class="cam-matrix-3x3" id="camMatrixGrid"></div>
-              <div class="toolbar-row">
-                <button class="btn btn-success btn-sm" id="btnConfirmReviewMatrix" type="button" style="flex:1;">Xác nhận &amp; lưu mặt này</button>
-                <button class="btn btn-warn btn-sm" id="btnRetakeFromReview" type="button">Chụp lại mặt này</button>
-              </div>
-            </div>
-            <div class="cam-saved-thumbs" id="camSavedThumbs" title="Ảnh đã lưu theo từng mặt"></div>
-          </div>
-          <canvas id="camWorkCanvas" style="display:none;"></canvas>
-        </div>
-
-        <div class="guide-box">
           <h4>Tô màu trực tiếp trên khối 3D</h4>
           <ul>
             <li>Chọn màu ở thanh màu phía trên khối, rồi chạm vào ô cần tô.</li>
-            <li>Ô tâm của mỗi mặt là cố định, không tô được.</li>
+            <li>Có thể tô cả ô tâm. Màu tâm là màu đại diện cho mặt đó, nên 6 ô tâm phải khác màu nhau.</li>
             <li>Khi đủ 9 ô mỗi màu, bấm <strong>Tính lời giải</strong> ở trên cùng.</li>
           </ul>
         </div>
 
         <div class="guide-box">
-          <h4>Dán chuỗi giải có sẵn (nếu dùng app quét camera ngoài)</h4>
+          <h4>Dán chuỗi giải có sẵn</h4>
           <input class="paste-input" id="externalMovesInput" placeholder="VD: R U R' U' F2 D' L2..." />
           <div class="toolbar-row" style="margin-top:7px;">
             <button class="btn btn-success btn-sm" id="btnLoadExternalPlan">Đưa vào hướng dẫn từng bước</button>
@@ -630,6 +532,26 @@
       return counts;
     }
 
+    // Ánh xạ màu tâm: màu nằm ở tâm mặt f sẽ được đổi thành tên f.
+    // Trả về null nếu 6 ô tâm không khác màu nhau.
+    function centerMapping(net) {
+      const map = {};
+      const used = new Set();
+      for (const f of FACES) {
+        const c = net[f.key][4];
+        if (used.has(c)) return null;
+        used.add(c);
+        map[c] = f.key;
+      }
+      return map;
+    }
+
+    function remapNet(net, map) {
+      const out = {};
+      FACES.forEach(f => { out[f.key] = net[f.key].map(c => map[c]); });
+      return out;
+    }
+
     function validateNet() {
       const counts = getColorCounts();
       const bad = FACES.filter(f => counts[f.key] !== 9).map(f => `${f.short}: ${counts[f.key]}/9`);
@@ -637,6 +559,11 @@
       if (bad.length) {
         el.className = 'hint-line err';
         el.textContent = 'Chưa đủ 9 ô mỗi màu — đang lệch: ' + bad.join(', ');
+        return false;
+      }
+      if (!centerMapping(netState)) {
+        el.className = 'hint-line err';
+        el.textContent = '6 ô tâm phải có 6 màu khác nhau (mỗi mặt một màu tâm).';
         return false;
       }
       el.className = 'hint-line ok';
@@ -752,7 +679,7 @@
       return moves.slice().reverse().map(invertMove);
     }
 
-    // Đo độ khó. Hệ số là ước lượng, có thể chỉnh:
+    // Ước lượng độ khó. Hệ số có thể chỉnh:
     //   nước đôi nặng hơn (1.5), và các mặt L, B, D ít tự nhiên hơn với tay thuận (1.1).
     function effortOf(moves) {
       let doubles = 0, sideFaces = 0, ease = 0;
@@ -833,7 +760,6 @@
       document.getElementById('historyText').textContent = moveHistory.length ? 'Lịch sử xoay: ' + moveHistory.join(' ') : 'Lịch sử xoay: (trống)';
     }
 
-    // ----- Hiển thị các lời giải ứng viên để người dùng chọn -----
     function clearCandidates() {
       currentCands = [];
       activeCandKey = null;
@@ -878,11 +804,11 @@
       renderCandidates();
     }
 
-    // Từ kết quả thô của worker, tạo các lời giải đã kiểm chứng (khử trùng lặp)
-    function buildCandidates(net, r) {
+    // Lời giải chỉ được nhận nếu chạy lại trên trạng thái chuẩn hóa đều về khối chuẩn
+    function buildCandidates(stdNet, r) {
       const list = [];
       const add = (name, arr) => {
-        if (!arr.length || !verifySolution(net, arr)) return;
+        if (!arr.length || !verifySolution(stdNet, arr)) return;
         const key = arr.join(' ');
         if (list.some(c => c.key === key)) return;
         list.push({ key, moves: arr, name, st: effortOf(arr) });
@@ -936,8 +862,6 @@
 
     // =====================================================================
     // 4. Bộ giải CubeJS chạy trong Web Worker
-    //    Worker trả về 2 kết quả: lời giải trực tiếp (sol) và lời giải
-    //    từ trạng thái nghịch đảo (sol2raw, cần đảo ngược ở luồng chính).
     // =====================================================================
     const SOLVER_SRC = `
       self.window = self;
@@ -1092,10 +1016,14 @@
       if (solveBusy) { setSolverNote('Đang tính, vui lòng chờ...', 'ok'); return; }
       activateTab('solver');
       if (!validateNet()) {
-        setSolverNote('Mỗi màu cần đủ đúng 9 ô trước khi giải.', 'err');
+        setSolverNote('Kiểm tra lại: mỗi màu cần đủ 9 ô, và 6 ô tâm phải khác màu nhau.', 'err');
         return;
       }
-      if (isSolvedNet(netState)) {
+      // Đổi tên màu theo ô tâm để trạng thái đúng quy ước chuẩn
+      const map = centerMapping(netState);
+      const stdNet = remapNet(netState, map);
+
+      if (isSolvedNet(stdNet)) {
         rebuildSolutionPlan([], 'Khối đã ở trạng thái hoàn chỉnh');
         setSolverNote('Khối đã giải xong.', 'ok');
         return;
@@ -1104,14 +1032,15 @@
       document.getElementById('btnHeaderSolve').disabled = true;
       setSolverNote('Đang tính lời giải...' + (solverReady ? '' : ' (lần đầu có thể mất vài giây)'), 'ok');
       try {
-        const r = await solveString(netToKociembaString(netState));
-        const cands = buildCandidates(netState, r);
+        const r = await solveString(netToKociembaString(stdNet));
+        const cands = buildCandidates(stdNet, r);
         if (!cands.length) throw new Error('không có lời giải nào vượt qua kiểm chứng, hãy kiểm tra lại màu các ô');
         currentCands = cands;
         const fewest = cands.reduce((a, b) => (b.st.n < a.st.n ? b : a));
         const easiest = cands.reduce((a, b) => (b.st.ease < a.st.ease ? b : a));
         const label = fewest === easiest || cands.length === 1 ? 'Lời giải' : 'Ít nước nhất';
         selectCandidate(fewest, label);
+        renderCandidates();
         setSolverNote(`Đã tìm ${cands.length} lời giải đã kiểm chứng. Ít nước nhất: ${fewest.st.n} nước. Dễ làm nhất: ${easiest.st.n} nước. Chọn ở dưới.`, 'ok');
       } catch (err) {
         clearCandidates();
@@ -1183,7 +1112,7 @@
 
     function init3D() {
       if (typeof THREE === 'undefined') {
-        wrap.innerHTML = '<div style="padding:24px;color:#fca5a5;text-align:center;line-height:1.5;">Không tải được Three.js (khối 3D).<br>Hãy kiểm tra kết nối mạng rồi mở lại app. Phần chụp camera và bộ giải vẫn dùng được.</div>';
+        wrap.innerHTML = '<div style="padding:24px;color:#fca5a5;text-align:center;line-height:1.5;">Không tải được Three.js (khối 3D).<br>Hãy kiểm tra kết nối mạng rồi mở lại app.</div>';
         return false;
       }
       AXIS_X = new THREE.Vector3(1, 0, 0);
@@ -1296,16 +1225,13 @@
       return hits.length ? hits[0] : null;
     }
 
+    // Tô mọi ô, kể cả ô tâm
     function paintHitSticker(hit) {
       const mesh = hit.object;
       const n = NORMALS[hit.face.materialIndex];
       const p = [Math.round(mesh.position.x), Math.round(mesh.position.y), Math.round(mesh.position.z)];
       if (p[0] * n[0] + p[1] * n[1] + p[2] * n[2] !== 1) return;
       const [fk, idx] = locate(p, n);
-      if (idx === 4) {
-        statusEl.textContent = 'Ô tâm là màu cố định của mặt, không tô được';
-        return;
-      }
       netState[fk][idx] = selectedColorKey;
       renderCubeFromNet();
       refreshNetUI();
@@ -1476,23 +1402,12 @@
       queue.length = 0;
       netState = solvedNet();
       selectedColorKey = 'U';
-      camCapturedFaces.clear();
-      Object.keys(camSavedPhotos).forEach(k => delete camSavedPhotos[k]);
-      Object.keys(camReviewMatrix).forEach(k => delete camReviewMatrix[k]);
-      camReviewFaceKey = null;
-      camReviewPanel.classList.remove('open');
-      camPreviewImg.style.display = 'none';
-      camPlaceholder.style.display = 'block';
-      camCaptureStep = 0;
-      syncTargetFaceFromOrder();
-      renderCamFacePills();
-      renderSavedThumbs();
-      resetStability();
       buildCube();
       refreshNetUI();
       moveHistory = [];
       updateHistoryUI();
       rebuildSolutionPlan([], '');
+      clearCandidates();
       focusFace('U');
       statusEl.textContent = 'Đã đặt lại khối chuẩn';
     };
@@ -1506,427 +1421,12 @@
     };
 
     // =====================================================================
-    // 6. Camera & nhận diện màu (bỏ phiếu theo từng ô để tự chụp)
-    // =====================================================================
-    const CAM_CAPTURE_ORDER = ['U', 'R', 'F', 'D', 'L', 'B'];
-    const FACE_HINT = {
-      U: 'Mặt Trắng hướng lên trên',
-      R: 'Mặt Đỏ hướng về bạn, Trắng vẫn ở trên',
-      F: 'Mặt Xanh lá hướng về bạn, Trắng ở trên',
-      D: 'Mặt Vàng hướng về bạn, Xanh lá ở trên',
-      L: 'Mặt Cam hướng về bạn, Trắng ở trên',
-      B: 'Mặt Xanh dương hướng về bạn, Trắng ở trên'
-    };
-    let camCaptureStep = 0;
-    let camTargetFace = CAM_CAPTURE_ORDER[0];
-    const camCapturedFaces = new Set();
-    let camStream = null;
-    let camRafId = null;
-    let camOpening = false;
-    let frameCount = 0;
-
-    const camVideo = document.getElementById('camVideo');
-    const camPreviewImg = document.getElementById('camPreviewImg');
-    const camPlaceholder = document.getElementById('camPlaceholder');
-    const camOverlayGrid = document.getElementById('camOverlayGrid');
-    const camWorkCanvas = document.getElementById('camWorkCanvas');
-    const camStatus = document.getElementById('camStatus');
-    const camFileInput = document.getElementById('camFileInput');
-    const btnCaptureFace = document.getElementById('btnCaptureFace');
-    const camReviewPanel = document.getElementById('camReviewPanel');
-    const camReviewTitle = document.getElementById('camReviewTitle');
-    const camReviewHint = document.getElementById('camReviewHint');
-    const camMatrixGrid = document.getElementById('camMatrixGrid');
-    const camSavedThumbs = document.getElementById('camSavedThumbs');
-    const camSavedPhotos = {};
-    const camReviewMatrix = {};
-    let camReviewFaceKey = null;
-    let camLastCellDetails = [];
-
-    const CAM_REF_RGB = {
-      U: [242, 245, 249], R: [225, 58, 58], F: [34, 185, 94],
-      D: [245, 204, 21], L: [242, 118, 28], B: [45, 118, 235]
-    };
-
-    const LIN = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
-    function rgbToLab(r, g, b) {
-      const R = LIN(r), G = LIN(g), B = LIN(b);
-      const X = (R * 0.4124 + G * 0.3576 + B * 0.1805) / 0.95047;
-      const Y = R * 0.2126 + G * 0.7152 + B * 0.0722;
-      const Z = (R * 0.0193 + G * 0.1192 + B * 0.9505) / 1.08883;
-      const f = t => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
-      const fx = f(X), fy = f(Y), fz = f(Z);
-      return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
-    }
-    const dLab = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-    const REF_LAB = {};
-    for (const k of Object.keys(CAM_REF_RGB)) REF_LAB[k] = rgbToLab(...CAM_REF_RGB[k]);
-
-    let wbGain = [1, 1, 1];
-    function updateWhiteBalance(measuredWhite) {
-      const t = CAM_REF_RGB.U;
-      wbGain = [0, 1, 2].map(i => Math.min(1.4, Math.max(0.7, t[i] / Math.max(1, measuredWhite[i]))));
-    }
-    const applyWB = (r, g, b) => [
-      Math.min(255, r * wbGain[0]), Math.min(255, g * wbGain[1]), Math.min(255, b * wbGain[2])
-    ];
-
-    function classifySticker(rgb) {
-      const lab = rgbToLab(...applyWB(...rgb));
-      let best = null, d1 = Infinity, d2 = Infinity;
-      for (const k in REF_LAB) {
-        const d = dLab(lab, REF_LAB[k]);
-        if (d < d1) { d2 = d1; d1 = d; best = k; }
-        else if (d < d2) d2 = d;
-      }
-      return { key: best, conf: d2 / Math.max(d1, 1e-3) };
-    }
-
-    const median = a => { a.sort((x, y) => x - y); return a[a.length >> 1]; };
-    function readGrid(ctx, gx, gy, cw, ch) {
-      const cells = [];
-      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
-        const sx = Math.floor(gx + c * cw + cw * 0.25), sy = Math.floor(gy + r * ch + ch * 0.25);
-        const d = ctx.getImageData(sx, sy, Math.floor(cw * 0.5), Math.floor(ch * 0.5)).data;
-        const R = [], G = [], B = [];
-        for (let i = 0; i < d.length; i += 4) {
-          if (d[i] + d[i + 1] + d[i + 2] < 120) continue;
-          R.push(d[i]); G.push(d[i + 1]); B.push(d[i + 2]);
-        }
-        if (R.length < 10) { cells.push({ key: null, conf: 0, rgb: null }); continue; }
-        const rgb = [median(R), median(G), median(B)];
-        cells.push({ ...classifySticker(rgb), rgb });
-      }
-      return cells;
-    }
-
-    function sampleSourceGrid(source) {
-      const w = 300, h = 225;
-      camWorkCanvas.width = w; camWorkCanvas.height = h;
-      const ctx = camWorkCanvas.getContext('2d', { willReadFrequently: true });
-      ctx.drawImage(source, 0, 0, w, h);
-      const cells = readGrid(ctx, w * 0.14, h * 0.14, w * 0.72 / 3, h * 0.72 / 3);
-      if (camTargetFace === 'U' && cells[4].rgb) updateWhiteBalance(cells[4].rgb);
-      camLastCellDetails = cells.map(c => ({
-        key: c.key || 'U',
-        sharePct: c.key ? Math.min(99, Math.round((c.conf - 1) * 100)) : 0,
-        uncertain: !c.key || c.conf < 1.25
-      }));
-      return cells.map(c => c.key || 'U');
-    }
-
-    const stab = { hist: [], need: 8, agree: 0.75 };
-    function resetStability() {
-      stab.hist = [];
-      document.getElementById('stabFill').style.width = '0%';
-    }
-    function stabilityCheck(cells) {
-      stab.hist.push(cells.map(c => c.key || '-'));
-      if (stab.hist.length > stab.need) stab.hist.shift();
-      const filled = stab.hist.length / stab.need;
-      const voted = [];
-      let good = 0;
-      for (let i = 0; i < 9; i++) {
-        const cnt = {};
-        stab.hist.forEach(f => { cnt[f[i]] = (cnt[f[i]] || 0) + 1; });
-        let best = '-', bc = 0;
-        for (const k in cnt) if (cnt[k] > bc) { bc = cnt[k]; best = k; }
-        const ratio = bc / stab.hist.length;
-        voted.push(best);
-        if (best !== '-' && ratio >= stab.agree) good++;
-      }
-      const progress = filled * (good / 9);
-      return { stable: filled >= 1 && good === 9, progress, voted };
-    }
-
-    function checkCenterKey(key, faceKey) {
-      if (!key || key === '-') return null;
-      return key !== faceKey
-        ? `⚠ Ô tâm đang là ${key}, không khớp mặt ${faceKey}. Kiểm tra lại hướng cầm khối.`
-        : null;
-    }
-
-    function finishCapture(det, source) {
-      const snapUrl = captureSnapshotDataUrl(source);
-      applyDetectedFaceWithConfirm(det, snapUrl);
-    }
-
-    function livePreviewLoop() {
-      frameCount++;
-      if (camStream && camVideo.readyState >= 2 && frameCount % 3 === 0) {
-        try {
-          sampleSourceGrid(camVideo);
-          const r = stabilityCheck(camLastCellDetails);
-          document.getElementById('stabFill').style.width = Math.round(r.progress * 100) + '%';
-          const warn = checkCenterKey(r.voted[4], camTargetFace);
-          const autoOn = document.getElementById('autoCapToggle').checked;
-          if (warn) {
-            camStatus.textContent = warn;
-          } else if (r.stable && autoOn) {
-            resetStability();
-            finishCapture(r.voted, camVideo);
-            return;
-          } else if (r.stable) {
-            camStatus.textContent = 'Khối đã đứng yên. Bấm "Chụp và nhận diện mặt" để lưu.';
-          } else {
-            camStatus.textContent = 'Căn 9 ô vào khung rồi giữ yên khối...';
-          }
-        } catch (e) { console.error(e); }
-      }
-      camRafId = requestAnimationFrame(livePreviewLoop);
-    }
-
-    function buildCamOverlay() {
-      camOverlayGrid.innerHTML = '';
-      for (let i = 0; i < 9; i++) {
-        const cell = document.createElement('div');
-        cell.className = 'cam-cell-preview';
-        cell.innerHTML = '<span class="cam-cell-dot" id="camDot' + i + '"></span>';
-        camOverlayGrid.appendChild(cell);
-      }
-    }
-
-    function syncTargetFaceFromOrder() {
-      camTargetFace = CAM_CAPTURE_ORDER[Math.min(camCaptureStep, CAM_CAPTURE_ORDER.length - 1)];
-      focusFace(camTargetFace);
-    }
-
-    function renderCamFacePills() {
-      const wrapPills = document.getElementById('camFacePills');
-      if (!wrapPills) return;
-      wrapPills.innerHTML = '';
-      CAM_CAPTURE_ORDER.forEach((key, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        const isDone = camCapturedFaces.has(key);
-        const isCurrent = key === camTargetFace;
-        const canRetake = isDone || idx <= camCaptureStep;
-        btn.className = 'cam-face-btn' + (isCurrent ? ' active' : '') + (isDone ? ' captured' : '');
-        btn.textContent = `${idx + 1}.${key}` + (isDone ? ' ✓' : '');
-        btn.disabled = !canRetake;
-        btn.title = isDone ? `Bấm để chụp lại mặt ${key}` : `Bước ${idx + 1}: Mặt ${key}`;
-        btn.onclick = () => {
-          if (!canRetake) return;
-          camTargetFace = key;
-          camCaptureStep = idx;
-          focusFace(key);
-          resetStability();
-          renderCamFacePills();
-          camStatus.textContent = `Đã chọn chụp lại mặt ${key} (bước ${idx + 1}/6). Ấn "Chụp và nhận diện mặt".`;
-        };
-        wrapPills.appendChild(btn);
-      });
-    }
-
-    function stopCamera() {
-      if (camRafId) { cancelAnimationFrame(camRafId); camRafId = null; }
-      if (camStream) {
-        camStream.getTracks().forEach(t => t.stop());
-        camStream = null;
-      }
-      camVideo.style.display = 'none';
-      camOverlayGrid.style.display = 'none';
-    }
-
-    async function openCameraForCapture() {
-      if (camOpening) return;
-      camOpening = true;
-      resetStability();
-      stopCamera();
-      camPreviewImg.style.display = 'none';
-      camPlaceholder.style.display = 'none';
-      camVideo.style.display = 'block';
-      camOverlayGrid.style.display = 'grid';
-      camStatus.textContent = `Đang mở camera cho mặt ${camTargetFace}...`;
-      try {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          throw new Error('thiết bị hoặc WebView không hỗ trợ camera trực tiếp');
-        }
-        let stream;
-        try {
-          stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } },
-            audio: false
-          });
-        } catch (e1) {
-          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-        }
-        camStream = stream;
-        camVideo.srcObject = stream;
-        await camVideo.play();
-        camStatus.textContent = `${FACE_HINT[camTargetFace]}. Căn 9 ô vào khung rồi giữ yên khối.`;
-        livePreviewLoop();
-      } catch (err) {
-        stopCamera();
-        camPlaceholder.style.display = 'block';
-        camStatus.textContent = 'Không mở được camera trong app: ' + (err.message || err.name)
-          + '. Kiểm tra quyền camera của ứng dụng rồi bấm lại, hoặc dùng "Dùng camera hệ thống".';
-      } finally {
-        camOpening = false;
-      }
-    }
-
-    function renderSavedThumbs() {
-      if (!camSavedThumbs) return;
-      camSavedThumbs.innerHTML = '';
-      CAM_CAPTURE_ORDER.forEach((key, idx) => {
-        const card = document.createElement('div');
-        card.className = 'cam-thumb-card';
-        const src = camSavedPhotos[key];
-        if (src) {
-          card.innerHTML = `<img src="${src}" alt="Mặt ${key}" /><div class="cam-thumb-label">${idx + 1}.${key} ✓</div>`;
-          card.onclick = () => {
-            camTargetFace = key;
-            camCaptureStep = idx;
-            focusFace(key);
-            camPreviewImg.src = src;
-            camPreviewImg.style.display = 'block';
-            camPlaceholder.style.display = 'none';
-            stopCamera();
-            openReviewMatrix(key, camReviewMatrix[key] || netState[key].slice());
-            renderCamFacePills();
-          };
-        } else {
-          card.innerHTML = `<div class="cam-thumb-label" style="top:0;display:flex;align-items:center;justify-content:center;background:transparent;color:#64748b;">${idx + 1}.${key}</div>`;
-        }
-        camSavedThumbs.appendChild(card);
-      });
-    }
-
-    function openReviewMatrix(faceKey, matrix9) {
-      camReviewFaceKey = faceKey;
-      camReviewMatrix[faceKey] = matrix9.slice(0, 9);
-      const stepNum = CAM_CAPTURE_ORDER.indexOf(faceKey) + 1;
-      const fInfo = FACE_COLOR[faceKey];
-      camReviewTitle.textContent = `Ma trận màu — Bước ${stepNum}/6: ${fInfo ? fInfo.name : faceKey}`;
-      const unsure = [];
-      camMatrixGrid.innerHTML = '';
-      camReviewMatrix[faceKey].forEach((colorKey, i) => {
-        const cObj = FACE_COLOR[colorKey] || FACES[0];
-        const isUnsure = !!(camLastCellDetails[i] && camLastCellDetails[i].uncertain);
-        if (isUnsure && i !== 4) unsure.push(i + 1);
-        const cell = document.createElement('button');
-        cell.type = 'button';
-        cell.className = 'cam-matrix-cell' + (isUnsure ? ' uncertain' : '');
-        cell.style.background = cObj.color;
-        cell.title = `Ô ${i + 1}: ${cObj.short}`;
-        cell.innerHTML = `<span class="m-key">${cObj.key}</span><span class="m-name">${i === 4 ? 'tâm' : (isUnsure ? '?' : cObj.short)}</span>`;
-        cell.onclick = () => {
-          if (i === 4) { camReviewHint.textContent = 'Ô tâm là màu cố định của mặt, không sửa được.'; return; }
-          camReviewMatrix[faceKey][i] = selectedColorKey;
-          openReviewMatrix(faceKey, camReviewMatrix[faceKey]);
-        };
-        camMatrixGrid.appendChild(cell);
-      });
-      camReviewHint.textContent = unsure.length
-        ? `Ô cần kiểm tra (viền nét đứt): ${unsure.join(', ')}. Chọn màu trên thanh palette phía trên, rồi bấm ô để sửa.`
-        : 'Các ô đều rõ. Kiểm tra lại rồi xác nhận.';
-      camReviewPanel.classList.add('open');
-    }
-
-    function captureSnapshotDataUrl(source) {
-      const snap = document.createElement('canvas');
-      snap.width = 360;
-      snap.height = 270;
-      snap.getContext('2d').drawImage(source, 0, 0, snap.width, snap.height);
-      return snap.toDataURL('image/jpeg', 0.86);
-    }
-
-    function applyDetectedFaceWithConfirm(detected, photoDataUrl) {
-      syncTargetFaceFromOrder();
-      const faceKey = camTargetFace;
-      if (photoDataUrl) {
-        camSavedPhotos[faceKey] = photoDataUrl;
-        camPreviewImg.src = photoDataUrl;
-        camPreviewImg.style.display = 'block';
-        camPlaceholder.style.display = 'none';
-      }
-      stopCamera();
-      openReviewMatrix(faceKey, detected);
-      renderSavedThumbs();
-      camStatus.textContent = `Đã nhận diện mặt ${faceKey}. Kiểm tra ma trận màu bên dưới rồi bấm "Xác nhận & lưu mặt này".`;
-    }
-
-    document.getElementById('btnConfirmReviewMatrix').onclick = () => {
-      const faceKey = camReviewFaceKey || camTargetFace;
-      const matrix9 = (camReviewMatrix[faceKey] || netState[faceKey]).slice(0, 9);
-      matrix9[4] = faceKey;
-      netState[faceKey] = matrix9;
-      camCapturedFaces.add(faceKey);
-      renderCubeFromNet();
-      refreshNetUI();
-      renderSavedThumbs();
-      rebuildSolutionPlan([], 'Khối đã đổi, bấm "Tính lời giải" lại');
-
-      const curIdx = CAM_CAPTURE_ORDER.indexOf(faceKey);
-      if (curIdx >= 0 && curIdx < CAM_CAPTURE_ORDER.length - 1) {
-        camCaptureStep = curIdx + 1;
-        syncTargetFaceFromOrder();
-        renderCamFacePills();
-        camStatus.textContent = `Đã lưu mặt ${faceKey} (${camCapturedFaces.size}/6). Tiếp theo: mặt ${camTargetFace} (bước ${camCaptureStep + 1}/6).`;
-      } else {
-        renderCamFacePills();
-        camStatus.textContent = 'Hoàn tất đủ 6/6 mặt (U → R → F → D → L → B). Bấm "Tính lời giải" ở trên cùng.';
-      }
-    };
-
-    document.getElementById('btnRetakeFromReview').onclick = async () => {
-      const faceKey = camReviewFaceKey || camTargetFace;
-      const idx = CAM_CAPTURE_ORDER.indexOf(faceKey);
-      if (idx >= 0) { camCaptureStep = idx; camTargetFace = faceKey; }
-      focusFace(camTargetFace);
-      renderCamFacePills();
-      stopCamera();
-      camReviewPanel.classList.remove('open');
-      await openCameraForCapture();
-    };
-
-    btnCaptureFace.onclick = async () => {
-      if (camStream && camVideo.readyState >= 2) {
-        const det = stab.hist.length
-          ? stabilityCheck(camLastCellDetails).voted.map(k => (k === '-' ? 'U' : k))
-          : sampleSourceGrid(camVideo);
-        finishCapture(det, camVideo);
-      } else {
-        await openCameraForCapture();
-      }
-    };
-
-    camFileInput.addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        camPreviewImg.onload = () => {
-          camPreviewImg.style.display = 'block';
-          camPlaceholder.style.display = 'none';
-          const det = sampleSourceGrid(camPreviewImg);
-          const snapUrl = captureSnapshotDataUrl(camPreviewImg);
-          applyDetectedFaceWithConfirm(det, snapUrl);
-        };
-        camPreviewImg.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-      e.target.value = '';
-    });
-
-    document.getElementById('btnSystemCam').onclick = () => camFileInput.click();
-
-    document.getElementById('btnRetakeSelectedFace').onclick = async () => {
-      stopCamera();
-      camReviewPanel.classList.remove('open');
-      await openCameraForCapture();
-    };
-
-    // =====================================================================
-    // 7. Khởi động (từng phần được bọc để lỗi ở phần này không làm hỏng phần khác)
+    // 6. Khởi động (từng phần được bọc để lỗi ở phần này không làm hỏng phần khác)
     // =====================================================================
     function safe(fn, label) {
       try { return fn(); }
       catch (e) { console.error(label, e); statusEl.textContent = label + ': ' + e.message; return undefined; }
     }
-    safe(buildCamOverlay, 'Lỗi lớp phủ camera');
-    safe(renderCamFacePills, 'Lỗi danh sách mặt');
     safe(renderPalette, 'Lỗi bảng màu');
     safe(validateNet, 'Lỗi kiểm tra lưới');
     safe(init3D, 'Lỗi khởi tạo 3D');
