@@ -232,6 +232,33 @@
       display: inline-block; min-width: 24px; text-align: center; padding: 2px 6px; border-radius: 6px;
       font-weight: 800; font-family: ui-monospace, monospace; color: #020617;
     }
+  
+    .photo-modal {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.86); z-index: 60;
+      display: none; align-items: center; justify-content: center; padding: 12px; backdrop-filter: blur(6px);
+    }
+    .photo-modal.open { display: flex; }
+    .photo-dialog {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      width: min(680px, 100%); max-height: 92svh; overflow-y: auto; padding: 14px;
+      display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+    }
+    .photo-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .photo-canvas {
+      width: 100%; max-height: 44svh; object-fit: contain; background: #050a14;
+      border: 1px solid var(--border); border-radius: 10px; touch-action: none; cursor: crosshair;
+    }
+    .photo-grid-preview {
+      display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 4px;
+      background: #020617; padding: 6px; border-radius: 10px; width: min(240px, 70vw);
+    }
+    .photo-cell {
+      aspect-ratio: 1; border-radius: 5px; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.78rem; cursor: pointer; border: 2px solid transparent;
+    }
+    .photo-cell.bad { border-color: #ff3b30; }
+    .photo-status { font-size: 0.78rem; color: #fde68a; background: #0a1222; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; white-space: pre-line; }
+
   </style>
 </head>
 <body>
@@ -1719,6 +1746,275 @@
     };
 
     // =====================================================================
+    
+    // =====================================================================
+    // 8. TÔ MÀU NHANH BẰNG CHỤP ẢNH (CIELAB + ΔE + SONG TUYẾN TÍNH)
+    // =====================================================================
+    (function initPhotoScanner() {
+      const PHOTO_COLORS = {
+        U: { key: 'U', name: 'Trắng',      rgb: [242, 242, 242], bg: '#f2f2f2', fg: '#222' },
+        D: { key: 'D', name: 'Vàng',       rgb: [255, 235,  26], bg: '#ffeb1a', fg: '#222' },
+        F: { key: 'F', name: 'Xanh lá',    rgb: [ 43, 240, 110], bg: '#2bf06e', fg: '#0a2a14' },
+        B: { key: 'B', name: 'Xanh dương', rgb: [ 68, 166, 255], bg: '#44a6ff', fg: '#06223d' },
+        L: { key: 'L', name: 'Cam',        rgb: [255, 140,  26], bg: '#ff8c1a', fg: '#222' },
+        R: { key: 'R', name: 'Đỏ',         rgb: [255,  82,  82], bg: '#ff5252', fg: '#fff' }
+      };
+      const SUB = 5;
+      const pst = {
+        face: 'U', corners: [], mode: 'corner', calColor: 'U',
+        samples: {}, img: null, lastCells: null, scannedFaces: {}
+      };
+
+      const modal = document.getElementById('photoModal');
+      const pcv = document.getElementById('photoCanvas');
+      const pctx = pcv.getContext('2d', { willReadFrequently: true });
+      const fileInp = document.getElementById('photoFileInput');
+      const faceSel = document.getElementById('photoFaceSelect');
+      const calSel = document.getElementById('photoCalColor');
+      const calBtn = document.getElementById('btnPhotoCalToggle');
+      const statusBox = document.getElementById('photoStatus');
+      const gridPrev = document.getElementById('photoGridPreview');
+
+      if (!modal || !pcv) return;
+
+      // Chèn nút "Chụp ảnh tô màu" vào tab Tô màu
+      const colornetTab = document.getElementById('tab-colornet');
+      if (colornetTab) {
+        const box = document.createElement('div');
+        box.className = 'guide-box';
+        box.innerHTML = `
+          <h4>Tô màu nhanh bằng chụp ảnh</h4>
+          <p style="margin-bottom:8px;">Chụp hoặc tải ảnh từng mặt Rubik, chạm 4 góc theo chiều kim đồng hồ để tự nhận diện màu bằng CIELAB &amp; ΔE (hỗ trợ hiệu chuẩn ánh sáng).</p>
+          <button class="btn btn-primary btn-sm" id="btnOpenPhotoModal">Mở camera / Tải ảnh tô màu</button>
+        `;
+        colornetTab.insertBefore(box, colornetTab.firstChild);
+        document.getElementById('btnOpenPhotoModal').onclick = openPhotoModal;
+      }
+
+      calSel.innerHTML = Object.keys(PHOTO_COLORS)
+        .map(k => `<option value="${k}">${k} - ${PHOTO_COLORS[k].name}</option>`).join('');
+      calSel.onchange = e => { pst.calColor = e.target.value; };
+
+      function srgbToLin(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+      function rgbToLab(r, g, b) {
+        const R = srgbToLin(r), G = srgbToLin(g), B = srgbToLin(b);
+        const X = (R * 0.4124 + G * 0.3576 + B * 0.1805) / 0.95047;
+        const Y =  R * 0.2126 + G * 0.7152 + B * 0.0722;
+        const Z = (R * 0.0193 + G * 0.1192 + B * 0.9505) / 1.08883;
+        const f = t => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+        return [116 * f(Y) - 16, 500 * (f(X) - f(Y)), 200 * (f(Y) - f(Z))];
+      }
+      function deltaE(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }
+      function median(arr) { const a = arr.slice().sort((x, y) => x - y); return a[a.length >> 1]; }
+      function avgLab(list) {
+        const s = [0, 0, 0];
+        list.forEach(l => { s[0] += l[0]; s[1] += l[1]; s[2] += l[2]; });
+        return s.map(v => v / list.length);
+      }
+      function paletteLab() {
+        const pal = {};
+        for (const k in PHOTO_COLORS) {
+          const s = pst.samples[k];
+          pal[k] = (s && s.length) ? avgLab(s) : rgbToLab(...PHOTO_COLORS[k].rgb);
+        }
+        return pal;
+      }
+      function quadPoint(u, v) {
+        const [TL, TR, BR, BL] = pst.corners;
+        return [0, 1].map(i =>
+          (1 - u) * (1 - v) * TL[i] + u * (1 - v) * TR[i] + u * v * BR[i] + (1 - u) * v * BL[i]
+        );
+      }
+      function cellRGB(N, r, c, data, w, h) {
+        const R = [], G = [], B = [];
+        for (let a = 0; a < SUB; a++) {
+          for (let b = 0; b < SUB; b++) {
+            const u = (c + 0.2 + 0.6 * b / (SUB - 1)) / N;
+            const v = (r + 0.2 + 0.6 * a / (SUB - 1)) / N;
+            const [x, y] = quadPoint(u, v);
+            const px = Math.round(x), py = Math.round(y);
+            if (px < 0 || py < 0 || px >= w || py >= h) continue;
+            const i = (py * w + px) * 4;
+            R.push(data[i]); G.push(data[i + 1]); B.push(data[i + 2]);
+          }
+        }
+        return R.length ? [median(R), median(G), median(B)] : null;
+      }
+      function patchLab(x, y) {
+        const x0 = Math.max(0, Math.round(x) - 3), y0 = Math.max(0, Math.round(y) - 3);
+        const d = pctx.getImageData(x0, y0, 7, 7).data;
+        const R = [], G = [], B = [];
+        for (let i = 0; i < d.length; i += 4) { R.push(d[i]); G.push(d[i + 1]); B.push(d[i + 2]); }
+        return rgbToLab(median(R), median(G), median(B));
+      }
+      function classifyRGB(rgb, pal) {
+        const lab = rgbToLab(...rgb);
+        let best = 'U', d1 = Infinity, d2 = Infinity;
+        for (const k in pal) {
+          const d = deltaE(lab, pal[k]);
+          if (d < d1) { d2 = d1; d1 = d; best = k; }
+          else if (d < d2) d2 = d;
+        }
+        return { c: best, ok: (d2 - d1) > 6 };
+      }
+
+      function redrawPhoto() {
+        if (!pst.img) return;
+        pctx.clearRect(0, 0, pcv.width, pcv.height);
+        pctx.drawImage(pst.img, 0, 0);
+        const r = Math.max(6, pcv.width / 80);
+        pctx.fillStyle = '#ff3b30';
+        pst.corners.forEach(p => {
+          pctx.beginPath(); pctx.arc(p[0], p[1], r, 0, Math.PI * 2); pctx.fill();
+        });
+        if (pst.corners.length === 4) {
+          pctx.beginPath();
+          pst.corners.forEach((p, i) => i ? pctx.lineTo(p[0], p[1]) : pctx.moveTo(p[0], p[1]));
+          pctx.closePath();
+          pctx.strokeStyle = '#38bdf8';
+          pctx.lineWidth = Math.max(2, pcv.width / 320);
+          pctx.stroke();
+        }
+      }
+
+      function renderPreview(cells) {
+        const N = CUBE_SIZE;
+        gridPrev.style.setProperty('--n', N);
+        gridPrev.innerHTML = '';
+        if (!cells) return;
+        cells.forEach((cell, idx) => {
+          const info = PHOTO_COLORS[cell.c] || PHOTO_COLORS.U;
+          const el = document.createElement('div');
+          el.className = 'photo-cell' + (cell.ok ? '' : ' bad');
+          el.style.background = info.bg;
+          el.style.color = info.fg;
+          el.textContent = cell.c;
+          el.title = `Ô ${idx + 1}: ${info.name} (chạm để đổi màu)`;
+          el.onclick = () => {
+            cell.c = selectedColorKey;
+            cell.ok = true;
+            renderPreview(cells);
+          };
+          gridPrev.appendChild(el);
+        });
+      }
+
+      function readPhotoFace() {
+        if (!pst.img) { statusBox.textContent = 'Vui lòng chọn ảnh trước.'; return; }
+        if (pst.corners.length !== 4) { statusBox.textContent = 'Chưa đủ 4 góc của mặt Rubik.'; return; }
+        const N = CUBE_SIZE;
+        const pal = paletteLab();
+        const data = pctx.getImageData(0, 0, pcv.width, pcv.height).data;
+        const cells = [];
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            const rgb = cellRGB(N, r, c, data, pcv.width, pcv.height);
+            cells.push(rgb ? classifyRGB(rgb, pal) : { c: 'U', ok: false });
+          }
+        }
+        pst.lastCells = cells;
+        pst.scannedFaces[pst.face] = cells;
+        renderPreview(cells);
+        const badCount = cells.filter(x => !x.ok).length;
+        statusBox.textContent = `Mặt ${pst.face} (${N}×${N}): đã đọc xong` +
+          (badCount ? ` — ${badCount} ô viền đỏ cần kiểm tra lại.` : ' — tất cả ô rõ màu.');
+      }
+
+      function applyPhotoFaceToCube() {
+        const cells = pst.lastCells || pst.scannedFaces[pst.face];
+        if (!cells) { statusBox.textContent = 'Hãy bấm "Đọc mặt" trước khi áp dụng.'; return; }
+        if (CUBE_SIZE === 3) {
+          const keys = cells.map(x => x.c);
+          // Giữ tâm cố định để đảm bảo tính hợp lệ Kociemba
+          keys[4] = pst.face;
+          netState[pst.face] = keys;
+          renderCubeFromNet();
+          refreshNetUI();
+          if (solvePlan.length) rebuildSolutionPlan([], 'Khối đã đổi màu, bấm "Tính lời giải" lại');
+          statusBox.textContent = `Đã áp dụng mặt ${pst.face} vào lưới 3×3 & khối 3D.`;
+        } else {
+          // Với 2×2, 4×4, 5×5, 6×6: tô màu trực tiếp các sticker thuộc mặt đang chọn
+          const half = (CUBE_SIZE - 1) / 2;
+          const faceMap = {
+            R: [0, c => c.position.x > half - 0.25],
+            L: [1, c => c.position.x < -half + 0.25],
+            U: [2, c => c.position.y > half - 0.25],
+            D: [3, c => c.position.y < -half + 0.25],
+            F: [4, c => c.position.z > half - 0.25],
+            B: [5, c => c.position.z < -half + 0.25]
+          };
+          const info = faceMap[pst.face];
+          if (info) {
+            const [matIdx, pred] = info;
+            const colorKey = cells[0] ? cells[0].c : selectedColorKey;
+            const hex = (FACE_COLOR[colorKey] || FACE_COLOR.U).hex;
+            cubies.forEach(mesh => { if (pred(mesh)) mesh.material[matIdx].color.setHex(hex); });
+          }
+          statusBox.textContent = `Đã cập nhật mặt ${pst.face} trên khối ${CUBE_SIZE}×${CUBE_SIZE}.`;
+        }
+        closePhotoModal();
+      }
+
+      function openPhotoModal() {
+        document.getElementById('photoSizeNote').textContent = `Kích thước hiện tại: ${CUBE_SIZE}×${CUBE_SIZE}`;
+        pst.face = faceSel.value;
+        renderPreview(pst.scannedFaces[pst.face] || null);
+        modal.classList.add('open');
+      }
+      function closePhotoModal() { modal.classList.remove('open'); }
+
+      document.getElementById('btnClosePhoto').onclick = closePhotoModal;
+      modal.addEventListener('click', e => { if (e.target === modal) closePhotoModal(); });
+
+      fileInp.addEventListener('change', e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const img = new Image();
+        img.onload = () => {
+          pst.img = img;
+          pcv.width = img.width;
+          pcv.height = img.height;
+          pst.corners = [];
+          pst.lastCells = null;
+          redrawPhoto();
+          statusBox.textContent = 'Đã tải ảnh. Chạm 4 góc của mặt theo thứ tự TL → TR → BR → BL.';
+        };
+        img.src = URL.createObjectURL(f);
+      });
+
+      pcv.addEventListener('click', e => {
+        if (!pst.img) return;
+        const rect = pcv.getBoundingClientRect();
+        const x = (e.clientX - rect.left) * pcv.width / rect.width;
+        const y = (e.clientY - rect.top) * pcv.height / rect.height;
+        if (pst.mode === 'cal') {
+          (pst.samples[pst.calColor] ||= []).push(patchLab(x, y));
+          statusBox.textContent = `Hiệu chuẩn ${PHOTO_COLORS[pst.calColor].name}: ${pst.samples[pst.calColor].length} mẫu`;
+        } else if (pst.corners.length < 4) {
+          pst.corners.push([x, y]);
+          redrawPhoto();
+          statusBox.textContent = `Đã chọn ${pst.corners.length}/4 góc.`;
+        }
+      });
+
+      document.getElementById('btnPhotoResetCorners').onclick = () => { pst.corners = []; redrawPhoto(); };
+      document.getElementById('btnPhotoRead').onclick = readPhotoFace;
+      document.getElementById('btnApplyPhotoFace').onclick = applyPhotoFaceToCube;
+      calBtn.onclick = () => {
+        pst.mode = pst.mode === 'cal' ? 'corner' : 'cal';
+        calBtn.classList.toggle('is-active', pst.mode === 'cal');
+        statusBox.textContent = pst.mode === 'cal'
+          ? 'Đang hiệu chuẩn: chọn màu rồi chạm vào ô tương ứng trên ảnh.'
+          : 'Đã thoát hiệu chuẩn, quay lại chọn 4 góc.';
+      };
+      faceSel.onchange = e => {
+        pst.face = e.target.value;
+        pst.corners = [];
+        redrawPhoto();
+        renderPreview(pst.scannedFaces[pst.face] || null);
+      };
+    })();
+
     // 7. Khởi động an toàn
     // =====================================================================
     function safe(fn, label) {
@@ -1735,5 +2031,44 @@
       setSolverNote('Đang chuẩn bị bộ giải 3×3 lần đầu (có thể mất vài giây)...', 'ok');
     }, 'Không khởi tạo được bộ giải');
   </script>
+
+  <div class="photo-modal" id="photoModal" role="dialog" aria-modal="true" aria-label="Tô màu nhanh bằng chụp ảnh">
+    <div class="photo-dialog">
+      <div class="photo-head">
+        <strong>Tô màu nhanh bằng chụp ảnh (CIELAB + ΔE)</strong>
+        <button class="btn btn-sm" id="btnClosePhoto">Đóng</button>
+      </div>
+      <div class="toolbar-row">
+        <input type="file" id="photoFileInput" accept="image/*" capture="environment" style="font-size:0.78rem;max-width:240px;" />
+        <select id="photoFaceSelect" class="search-input" style="width:auto;padding:5px 8px;">
+          <option value="U">Mặt U (Trên)</option>
+          <option value="R">Mặt R (Phải)</option>
+          <option value="F">Mặt F (Trước)</option>
+          <option value="D">Mặt D (Dưới)</option>
+          <option value="L">Mặt L (Trái)</option>
+          <option value="B">Mặt B (Sau)</option>
+        </select>
+        <button class="btn btn-sm" id="btnPhotoResetCorners">Xóa góc</button>
+        <button class="btn btn-primary btn-sm" id="btnPhotoRead">Đọc mặt</button>
+      </div>
+      <div style="font-size:0.76rem;color:var(--muted);">
+        Chạm 4 góc của mặt theo thứ tự: <strong>trên-trái → trên-phải → dưới-phải → dưới-trái</strong>.
+      </div>
+      <canvas id="photoCanvas" class="photo-canvas"></canvas>
+      <div class="toolbar-row">
+        <button class="btn btn-sm" id="btnPhotoCalToggle">Hiệu chuẩn màu</button>
+        <select id="photoCalColor" class="search-input" style="width:auto;padding:5px 8px;"></select>
+        <span id="photoSizeNote" style="font-size:0.76rem;color:#7dd3fc;">Kích thước hiện tại: 3×3</span>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+        <div class="photo-grid-preview" id="photoGridPreview"></div>
+        <div class="photo-status" id="photoStatus" style="flex:1;min-width:200px;">Chọn ảnh hoặc chụp mặt Rubik để bắt đầu.</div>
+      </div>
+      <div class="toolbar-row" style="justify-content:flex-end;">
+        <button class="btn btn-success" id="btnApplyPhotoFace">Áp dụng vào khối 3D</button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
