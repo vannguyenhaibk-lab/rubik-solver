@@ -424,6 +424,46 @@
     </section>
   </main>
 
+  
+
+  <div class="photo-modal" id="photoModal" role="dialog" aria-modal="true" aria-label="Tô màu nhanh bằng chụp ảnh">
+    <div class="photo-dialog">
+      <div class="photo-head">
+        <strong>Tô màu nhanh bằng chụp ảnh (CIELAB + ΔE)</strong>
+        <button class="btn btn-sm" id="btnClosePhoto">Đóng</button>
+      </div>
+      <div class="toolbar-row">
+        <input type="file" id="photoFileInput" accept="image/*" capture="environment" style="font-size:0.78rem;max-width:240px;" />
+        <select id="photoFaceSelect" class="search-input" style="width:auto;padding:5px 8px;">
+          <option value="U">Mặt U (Trên)</option>
+          <option value="R">Mặt R (Phải)</option>
+          <option value="F">Mặt F (Trước)</option>
+          <option value="D">Mặt D (Dưới)</option>
+          <option value="L">Mặt L (Trái)</option>
+          <option value="B">Mặt B (Sau)</option>
+        </select>
+        <button class="btn btn-sm" id="btnPhotoResetCorners">Xóa góc</button>
+        <button class="btn btn-primary btn-sm" id="btnPhotoRead">Đọc mặt</button>
+      </div>
+      <div style="font-size:0.76rem;color:var(--muted);">
+        Chạm 4 góc của mặt theo thứ tự: <strong>trên-trái → trên-phải → dưới-phải → dưới-trái</strong>.
+      </div>
+      <canvas id="photoCanvas" class="photo-canvas"></canvas>
+      <div class="toolbar-row">
+        <button class="btn btn-sm" id="btnPhotoCalToggle">Hiệu chuẩn màu</button>
+        <select id="photoCalColor" class="search-input" style="width:auto;padding:5px 8px;"></select>
+        <span id="photoSizeNote" style="font-size:0.76rem;color:#7dd3fc;">Kích thước hiện tại: 3×3</span>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+        <div class="photo-grid-preview" id="photoGridPreview"></div>
+        <div class="photo-status" id="photoStatus" style="flex:1;min-width:200px;">Chọn ảnh hoặc chụp mặt Rubik để bắt đầu.</div>
+      </div>
+      <div class="toolbar-row" style="justify-content:flex-end;">
+        <button class="btn btn-success" id="btnApplyPhotoFace">Áp dụng vào khối 3D</button>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
     // =====================================================================
@@ -1356,7 +1396,7 @@
       };
 
       scene = new THREE.Scene();
-      const w = wrap.clientWidth || 440, h = wrap.clientHeight || 360;
+      const w = Math.max(320, wrap.clientWidth || 440), h = Math.max(280, wrap.clientHeight || 360);
       camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 120);
       camera.position.set(0, 0, 7.6);
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -2031,44 +2071,6 @@
       setSolverNote('Đang chuẩn bị bộ giải 3×3 lần đầu (có thể mất vài giây)...', 'ok');
     }, 'Không khởi tạo được bộ giải');
   </script>
-
-  <div class="photo-modal" id="photoModal" role="dialog" aria-modal="true" aria-label="Tô màu nhanh bằng chụp ảnh">
-    <div class="photo-dialog">
-      <div class="photo-head">
-        <strong>Tô màu nhanh bằng chụp ảnh (CIELAB + ΔE)</strong>
-        <button class="btn btn-sm" id="btnClosePhoto">Đóng</button>
-      </div>
-      <div class="toolbar-row">
-        <input type="file" id="photoFileInput" accept="image/*" capture="environment" style="font-size:0.78rem;max-width:240px;" />
-        <select id="photoFaceSelect" class="search-input" style="width:auto;padding:5px 8px;">
-          <option value="U">Mặt U (Trên)</option>
-          <option value="R">Mặt R (Phải)</option>
-          <option value="F">Mặt F (Trước)</option>
-          <option value="D">Mặt D (Dưới)</option>
-          <option value="L">Mặt L (Trái)</option>
-          <option value="B">Mặt B (Sau)</option>
-        </select>
-        <button class="btn btn-sm" id="btnPhotoResetCorners">Xóa góc</button>
-        <button class="btn btn-primary btn-sm" id="btnPhotoRead">Đọc mặt</button>
-      </div>
-      <div style="font-size:0.76rem;color:var(--muted);">
-        Chạm 4 góc của mặt theo thứ tự: <strong>trên-trái → trên-phải → dưới-phải → dưới-trái</strong>.
-      </div>
-      <canvas id="photoCanvas" class="photo-canvas"></canvas>
-      <div class="toolbar-row">
-        <button class="btn btn-sm" id="btnPhotoCalToggle">Hiệu chuẩn màu</button>
-        <select id="photoCalColor" class="search-input" style="width:auto;padding:5px 8px;"></select>
-        <span id="photoSizeNote" style="font-size:0.76rem;color:#7dd3fc;">Kích thước hiện tại: 3×3</span>
-      </div>
-      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
-        <div class="photo-grid-preview" id="photoGridPreview"></div>
-        <div class="photo-status" id="photoStatus" style="flex:1;min-width:200px;">Chọn ảnh hoặc chụp mặt Rubik để bắt đầu.</div>
-      </div>
-      <div class="toolbar-row" style="justify-content:flex-end;">
-        <button class="btn btn-success" id="btnApplyPhotoFace">Áp dụng vào khối 3D</button>
-      </div>
-    </div>
-  </div>
 
 </body>
 </html>
